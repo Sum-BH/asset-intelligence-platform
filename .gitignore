@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+data/raw/
+data/interim/
+data/processed/
+data/synthetic/
+mlruns/
+*.duckdb
+.ipynb_checkpoints/
+dist/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+
+aipenv/
+
+# Claude Code working notes — local only, never committed, never public
+.agent-notes/
