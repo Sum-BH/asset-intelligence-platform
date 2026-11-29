@@ -9,12 +9,14 @@ data/synthetic/
 mlruns/
 *.duckdb
 .ipynb_checkpoints/
+*.ipynb
 dist/
 *.egg-info/
 .ruff_cache/
 .pytest_cache/
 
-aipenv/
+# Shared venv lives inside this repo, used by AEE/SIE too via relative path
+aip_aee_sie_venv/
 
 # Claude Code working notes — local only, never committed, never public
 .agent-notes/
