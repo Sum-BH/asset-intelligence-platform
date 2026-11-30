@@ -9,5 +9,6 @@ from aip_core.contracts import (  # noqa: F401
     read_decision_lineage,
     read_risk_export,
 )
+from aip_core.provenance import device, git_commit  # noqa: F401
 
 __version__ = "1.1.0"

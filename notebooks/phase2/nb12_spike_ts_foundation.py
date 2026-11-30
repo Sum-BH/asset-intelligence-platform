@@ -52,10 +52,17 @@ def drift_extrapolate(c):
     return float(np.clip((1.0 - c[-1]) / k if k > 0 else (c[-1]) / -k, 0, 125))
 benchmark("linear-drift-extrapolation", drift_extrapolate)
 
-# Phase 1 tracked baselines, read from MLflow for the comparison table
+# Phase 1 tracked baselines, read from MLflow for the comparison table.
+# Filter to this notebook's own FD -- unfiltered, this silently mixed
+# different subsets' runs (e.g. FD001's cnn1d against FD004's
+# gradient_boosting/random_forest, whichever MLflow returned first) once
+# more than one FD had ever been run. Found 2026-11-30 by actually
+# re-running every FD subset back to back and getting a result that
+# didn't match any single subset's own numbers.
 import mlflow
 mlflow.set_tracking_uri(f"sqlite:///{(DATA / 'processed/mlflow_local.db').resolve()}")
-runs = mlflow.search_runs(experiment_names=["aip/m2/rul-cmapss"])
+runs = mlflow.search_runs(experiment_names=["aip/m2/rul-cmapss"],
+                          filter_string=f"tags.fd_set = '{FD}'")
 for _, r in runs.iterrows():
     fam, rmse = r.get("tags.model_family"), r.get("metrics.rmse")
     if fam and rmse == rmse:

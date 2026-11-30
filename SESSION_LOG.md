@@ -335,3 +335,40 @@ sequence.
 - **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md plus the
   nb26/nb27/nb28/QUICKSTART.md changes, show the file list, stop for
   approval as always.
+- Committed (`7b0335f`) and pushed.
+- **NUMBERS.md/NB28 schema reconciled, per explicit user instruction —
+  and a real prior claim corrected in the process.** Added
+  `aip_core.provenance` (self-stamping commit/device helper); taught
+  `scripts/run_phase1_pipeline.py` and NB04 to write durable JSON
+  artifacts (neither did before); rewrote NB28's generator to the full
+  schema, reading every real artifact this program has produced and
+  programmatically auto-flagging suspicious metrics instead of relying
+  on a human to caption them by hand. While re-verifying reproducibility
+  as part of this work, found NB04's CNN result was never actually
+  reproducible (no seed set anywhere) — three reruns gave three
+  different RMSEs (16.82, 15.68, 18.0). **This corrects the "CNN beats
+  the baselines" claim made earlier this session**: once seeded
+  (`torch.manual_seed(42)` + a seeded `DataLoader` generator, confirmed
+  reproducible across two more runs), the CNN's real figure is 18.0,
+  which does not beat gradient_boosting (17.58-17.59). Also found and
+  fixed two more real bugs surfaced only by doing this for real: 
+  `aip_core.device()` was being called from CPU-only sklearn code and
+  wrongly reporting "GPU" once torch was installed for NB04's sake
+  (fixed, plus corrected the already-written artifacts' mislabeled
+  device field directly); and NB12's MLflow query had no `fd_set`
+  filter, so after re-running every subset back to back it silently
+  paired FD001's cnn1d result against FD004's baseline figures — an
+  apples-to-oranges table that had looked plausible enough not to catch
+  until this reconciliation's reproducibility re-checks forced a closer
+  look. Full detail in `plan.md` §16. Sklearn baselines, by contrast,
+  reproduced exactly across every rerun (`random_state=42` holding as
+  designed) — useful confirmation they were never the source of the
+  instability. Full suite after every fix: 60 passed, 0 failed.
+  `NUMBERS.md` regenerated for real and spot-checked for internal
+  consistency.
+- **Next**: stage and commit the reconciliation work (provenance.py,
+  nb04/nb12/nb28/pipeline script changes, NUMBERS.md), show the file
+  list, stop for approval — then move to SIE's Phase 1
+  (`01_instrument_health`), per the user's explicit direction and
+  stated recommendation (conceptual continuity with AIP's existing
+  signal-processing work; AEE's survival-analysis domain has none).

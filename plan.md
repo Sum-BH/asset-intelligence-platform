@@ -649,3 +649,92 @@ one fixed outright:
 Full suite after all fixes: **60 passed, 0 failed**. This completes a
 real, for-real execution of every one of AIP's 22 notebooks across all
 five phases in this checkout.
+
+## §16 — NUMBERS.md/NB28 schema reconciled; a real prior claim corrected (2026-11-30)
+
+Per the user's explicit instruction, reconciled NB28's generator (deferred
+in §15) with the fuller hand-maintained schema, rather than leaving the
+gap open indefinitely.
+
+**What changed structurally**:
+- Added `aip_core.provenance` (`git_commit()`, `device()`) — a shared,
+  self-stamping helper any script/notebook can call so a measured
+  artifact carries the commit and device it was actually produced under.
+- `scripts/run_phase1_pipeline.py` now writes `pipeline_best_{FD}.json`
+  per subset (it wrote nothing durable before — only stdout).
+- `notebooks/phase1/nb04_cnn_rul.py` now writes `nb04_cnn.json` (same
+  gap — MLflow only, no JSON artifact before).
+- `notebooks/phase5/nb28_deploy_quickstart.py`'s generator rewritten:
+  full schema (`Metric | Value | Dataset | Provenance | Command | Commit
+  | Device`), reads every real artifact this program has produced (added
+  `nb12_spike_results.json` and `promotion_ledger.json`, neither read
+  before), and programmatically auto-flags an exact `hit@5=1.0` and
+  sandbox-only faithfulness per this file's own stated rule, instead of
+  relying on a human to notice and caption it by hand each time.
+  `REGENERATE_NUMBERS` is `True` again now that the schema actually
+  matches the hand-maintained one it's replacing.
+
+**Three more real bugs found while doing this work for real, not while
+designing it on paper**:
+
+1. **NB04's CNN result was never actually reproducible.** No seed was
+   set anywhere (`torch.manual_seed`, nor the `DataLoader`'s own shuffle
+   generator). Re-running it for this reconciliation gave three
+   different RMSE values across three runs — 16.82 (§12's original,
+   now known to be one lucky draw), then 15.68, then 18.0. **This
+   corrects a real claim made in §12 and repeated in `SESSION_LOG.md`
+   and the program's shared notes**: "first time a complex model has
+   actually beaten the simple baselines" was true of one unseeded
+   sample, not a reproducible finding. Fixed by seeding both
+   `torch.manual_seed(42)` and the `DataLoader`'s generator; confirmed
+   reproducible across two more runs afterward (both gave exactly
+   18.0). **At RMSE=18.0, the CNN does not beat gradient_boosting
+   (17.58-17.59)** — it's close to random_forest's FD001 figure
+   (18.66) but not better than the gradient-boosted baseline. The
+   honest, corrected finding: on this subset, with this architecture
+   and this epoch budget, the simple baseline still wins. That's a
+   real result worth having, just not the one originally reported.
+2. **`aip_core.device()` doesn't mean what the pipeline script assumed
+   it meant.** It reports GPU *availability* in the environment, not
+   whether the calling code used one. `scripts/run_phase1_pipeline.py`
+   only ever fits sklearn estimators (always CPU-bound) but called this
+   helper anyway, and once torch was installed for NB04's sake, it
+   started wrongly reporting "GPU, RTX 4060 Ti..." for sklearn results.
+   Caught by reading NB28's own generated output and noticing GPU
+   showing up on rows that have no business claiming it. Fixed by not
+   calling the shared helper from CPU-only code at all — hardcoded the
+   CPU string directly, with the helper's docstring strengthened to
+   warn against this exact misuse. The four already-written
+   `pipeline_best_FD*.json` files had their `device` field corrected
+   directly (the measurement itself was never wrong, only its label).
+3. **NB12's MLflow query doesn't filter by `fd_set`.** Re-running every
+   FD subset back to back (for the reconciliation's reproducibility
+   re-checks) surfaced this concretely: `mlflow.search_runs()` with no
+   filter returns whichever run of each model family MLflow orders
+   first — after re-running FD004 last, NB12's "FD001" comparison table
+   silently paired FD001's cnn1d result against **FD004's**
+   gradient_boosting/random_forest figures (19.02/2616.0), an
+   apples-to-oranges table that happened to look plausible in §13
+   because the earlier mismatch (18.58/1115.4 vs the standalone
+   script's 18.66/1181.7 for "the same" FD001 random_forest run) was
+   dismissed then as "two different real runs, not a contradiction" —
+   which was too generous; it was this bug, just not yet caught. Fixed
+   by adding `filter_string=f"tags.fd_set = '{FD}'"` to the query. After
+   the fix, NB12's own FD001 table now matches the standalone script's
+   FD001 figures for gradient_boosting and random_forest exactly
+   (17.59/882.0 and 18.66/1181.7) — the correct, intended behavior all
+   along.
+
+**Reproducibility re-check, as a side effect of this work**: re-ran the
+standalone script for all four FD subsets again. gradient_boosting/
+random_forest reproduced **exactly** (byte-for-byte identical RMSE/NASA
+to §9/§10) every time — sklearn's `random_state=42` holds. Only the
+unseeded CNN didn't, until fixed above. This is itself a small, useful
+confirmation that the sklearn baselines are genuinely deterministic and
+trustworthy as a comparison point, which the CNN bug could have cast
+doubt on if left unexamined.
+
+Full suite after every fix in this section: **60 passed, 0 failed**.
+`NUMBERS.md` regenerated for real via NB28 and spot-checked for internal
+consistency (the standalone-script FD001 row and the comparison-harness
+row now agree exactly on gradient_boosting's figures, as they should).

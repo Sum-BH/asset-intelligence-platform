@@ -12,10 +12,11 @@ server is unreachable, so the pipeline never blocks on Docker.
 from __future__ import annotations
 
 import argparse
+import json
 
 import duckdb
 import requests
-from aip_core import paths, settings
+from aip_core import git_commit, paths, settings
 from aip_core.logging import get_logger
 from aip_data import cmapss, synthetic
 from aip_signal import diagnose, features, models
@@ -99,6 +100,27 @@ def main() -> None:
 
     print(f"\nBest baseline: {best.model_name}  RMSE={best.rmse:.2f}  NASA={best.nasa:.1f}")
     print("Feature files:", paths.processed)
+
+    # NUMBERS.md's generator (NB28) reads this to report standalone-script
+    # results alongside the notebook pipeline's -- this script wrote nothing
+    # durable before (plan.md's NB28 reconciliation, 2026-11-30).
+    (paths.processed / f"pipeline_best_{fd}.json").write_text(json.dumps({
+        "best_model": best.model_name, "fd_set": fd, "rmse": round(best.rmse, 2),
+        "nasa_score": round(best.nasa, 1), "rul_cap": args.rul_cap,
+        "dataset": "synthetic" if args.dataset == "synthetic" else "public-real",
+        "command": f"python3 scripts/run_phase1_pipeline.py --dataset {args.dataset}"
+                   + (f" --fd {fd}" if args.dataset == "real" else ""),
+        "commit": git_commit(),
+        # Always CPU: train_baselines() only ever fits sklearn estimators
+        # (RandomForestRegressor/GradientBoostingRegressor), which don't
+        # use a GPU regardless of whether torch/CUDA happens to be
+        # installed in this environment -- aip_core.device() checks GPU
+        # *availability*, not whether this specific computation used one,
+        # so it doesn't belong here (found as a real labeling bug,
+        # 2026-11-30: this used to wrongly report "GPU" once torch was
+        # installed for NB04's sake).
+        "device": "CPU, WSL2 Ubuntu on desktop",
+    }, indent=1))
 
 
 if __name__ == "__main__":

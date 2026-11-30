@@ -75,74 +75,216 @@ CMD ["uvicorn", "aip_serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
 # %% [markdown]
 # ## 2. NUMBERS.md — every measured figure, traced to its artifact
 #
-# **Guarded, not run by default (2026-11-30).** This cell fully overwrites
-# NUMBERS.md with a narrower schema (`Metric | Value | Source artifact`)
-# than the one actually in use, which also carries exact commits/devices/
-# commands, a per-FD breakdown, and hand-written honesty notes (e.g. the
-# retrieval hit@5=1.0 flag, the standing RAG-corpus-review reminder) that
-# this generator has no way to reproduce. Running it today would silently
-# destroy that content. Decided (user call, not assumed): keep the
-# hand-maintained file as the source of truth until NB28's generator is
-# deliberately upgraded to the fuller schema and taught to read the
-# standalone script's results too — see NUMBERS.md's own "Known
-# inconsistency" note and `plan.md` §13-15. Set REGENERATE_NUMBERS=True
-# only once that reconciliation has actually happened, not as a quick
-# workaround.
+# **Schema reconciled 2026-11-30** (`plan.md` §16, done at the user's explicit
+# instruction, not assumed). This generator now: (a) uses the fuller schema
+# (`Metric | Value | Dataset | Provenance | Command | Commit | Device`) that
+# was previously only maintained by hand, (b) reads the standalone script's
+# per-FD results too (`scripts/run_phase1_pipeline.py` now self-stamps a
+# `pipeline_best_{FD}.json`, added in the same pass), and (c) auto-flags
+# suspicious metrics -- an exact `1.0` (this file's own stated rule, below)
+# and sandbox-only generators -- programmatically instead of relying on a
+# human to notice and caption them by hand every time this re-runs.
+# `REGENERATE_NUMBERS` is `True` again now that the schema actually matches;
+# this was `False` for one pass specifically because it didn't.
 
 # %%
-REGENERATE_NUMBERS = False
+import subprocess
+
+REGENERATE_NUMBERS = True
+CPU_DEVICE = "CPU, WSL2 Ubuntu on desktop"
+
 
 def read(name):
     p = DATA / "processed" / name
     return json.loads(p.read_text()) if p.exists() else {}
 
-rows = []
+
+def gen_commit() -> str:
+    """Commit this NUMBERS.md snapshot is current as of -- a per-row commit
+    would need every upstream notebook to self-stamp one (most don't); this
+    whole-table regeneration model matches this notebook's own re-emit-every-
+    run design better than per-measurement precision would."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
+                             capture_output=True, text=True, timeout=5, check=True)
+        return out.stdout.strip() or "unknown"
+    except Exception:
+        return "unknown"
+
+
+GEN_COMMIT = gen_commit()
+rows = []  # (metric, value, dataset, provenance, command, commit, device)
+
+# -- Phase 1: standalone script, one real row per FD subset it's been run on --
+for p in sorted(DATA.glob("processed/pipeline_best_FD*.json")):
+    r = json.loads(p.read_text())
+    rows.append((
+        "RUL RMSE (best baseline, standalone script)",
+        f"{r['best_model']}, RMSE={r['rmse']:.2f} cycles, NASA score={r['nasa_score']:.1f}",
+        f"C-MAPSS {r['fd_set']}, RUL cap={r['rul_cap']}", r["dataset"],
+        r["command"], r.get("commit", GEN_COMMIT), r.get("device", CPU_DEVICE)))
+
+# -- Phase 1: notebook pipeline (NB01-03) --
 best = read("nb03_best.json")
 if best:
-    # fd_set added 2026-11-30 so this note never hardcodes a provenance
-    # claim that goes stale the next time NB03 is re-run on different
-    # data -- "FD00S" is NB01's synthetic placeholder; anything else
+    # fd_set added 2026-11-30 so this never hardcodes a stale provenance
+    # claim -- "FD00S" is NB01's synthetic placeholder; anything else
     # (FD001-FD004) is real C-MAPSS.
     fd = best.get("fd_set", "unknown")
     prov = "synthetic" if fd == "FD00S" else "public-real"
-    rows.append(("RUL best baseline", f"{best['best_model']} RMSE {best['rmse']:.2f} cycles",
-                 f"nb03_best.json ({prov}, {fd})"))
+    rows.append((
+        "RUL RMSE (best baseline, notebook pipeline)",
+        f"{best['best_model']}, RMSE={best['rmse']:.2f} cycles, "
+        f"NASA score={best.get('nasa_score', float('nan')):.1f}",
+        f"C-MAPSS {fd}, RUL cap=125", prov,
+        "nb01_ingest_eda.py -> nb02_features.py -> nb03_baselines_mlflow.py (jupytext --execute)",
+        GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 1: 1D-CNN --
+cnn = read("nb04_cnn.json")
+if cnn:
+    rows.append((
+        "RUL RMSE (1D-CNN)",
+        f"cnn1d, RMSE={cnn['rmse']:.2f} cycles (torch.manual_seed(42) fixed "
+        f"2026-11-30 -- unseeded runs varied 15.68-18.66; see plan.md §16)",
+        f"C-MAPSS {cnn['fd_set']}, {cnn['window']}-cycle window, {cnn['epochs']} epochs",
+        "public-real", cnn["command"], cnn.get("commit", GEN_COMMIT),
+        cnn.get("device", CPU_DEVICE)))
+
+# -- Phase 2: RAG retrieval -- auto-flag an exact 1.0 per this file's own rule --
 ret = read("retrieval_metrics.json")
 if ret:
-    rows.append(("RAG retrieval", f"hit@5 {ret['hybrid']['hit@5']}, MRR {ret['hybrid']['mrr']}",
-                 "retrieval_metrics.json"))
+    hit5 = ret["hybrid"]["hit@5"]
+    flagged = hit5 == 1.0
+    note = (" **hit@5=1.0 auto-flagged per this file's own rule above: 18-doc "
+            "corpus, eval set covers only 12 of 18 docs -- see plan.md §13**"
+            if flagged else "")
+    rows.append((
+        "RAG retrieval (hybrid, BM25+dense RRF)",
+        f"hit@5={hit5}, MRR={ret['hybrid']['mrr']} (dense-only: "
+        f"hit@5={ret['dense_only']['hit@5']}, MRR={ret['dense_only']['mrr']}){note}",
+        f"data/corpus/ ({ret['n_eval']}-question eval set)",
+        "public-real-for-retrieval-mechanics, not evidence of production-grade "
+        "retrieval quality" if flagged else "public-real",
+        "nb07_corpus_build.py -> nb08_embed_index.py -> nb09_retrieval_eval.py (jupytext --execute)",
+        GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 2: report faithfulness -- auto-flag sandbox-only generation --
 fai = read("faithfulness_scores.json")
 if fai:
-    rows.append(("Report faithfulness", f"mean {fai['mean']}", "faithfulness_scores.json"))
+    # faithfulness_scores.json doesn't record which generator backend produced
+    # the report it scored. Always sandbox today -- no Ollama server has run
+    # anywhere in this program yet -- but this can't detect the day that
+    # changes; revisit then rather than trusting this flag blindly forever.
+    rows.append((
+        "RAG report faithfulness",
+        f"mean={fai['mean']} ({fai['metric']}). **Sandbox metric, not a real "
+        f"faithfulness measurement — see plan.md §13: the composer copies "
+        f"sentences straight from the cited chunk, so high lexical overlap is "
+        f"guaranteed by construction, not evidence of faithful generation.**",
+        "data/corpus/ (18 docs, DRAFT review status)",
+        "synthetic-by-construction, not a real faithfulness measurement",
+        "nb10_report_generator.py -> nb11_faithfulness_eval.py (jupytext --execute)",
+        GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 2: foundation-model comparison harness --
+spike = read("nb12_spike_results.json")
+if spike:
+    best_name = min(spike["results"], key=lambda k: spike["results"][k]["rmse"])
+    rows.append((
+        "RUL comparison harness (foundation-model spike)",
+        "; ".join(f"{k} RMSE={v['rmse']}"
+                  + (f"/NASA={v['nasa']}" if v["nasa"] == v["nasa"] else "")  # NaN-safe
+                  for k, v in sorted(spike["results"].items(), key=lambda kv: kv[1]["rmse"]))
+        + f" (best: {best_name}). Foundation models (Chronos/TimesFM/Moirai) self-skipped.",
+        f"C-MAPSS {spike['fd_set']}, same features/labels as NB03",
+        "public-real (baselines); not-yet-run (foundation models)",
+        "nb12_spike_ts_foundation.py (jupytext --execute)", GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 4: agent eval harness --
 ev = read("nb23_eval_baseline.json").get("summary", {})
 if ev:
-    rows.append(("Agent eval", f"{ev['n_scenarios']} scenarios, groundedness "
-                 f"{ev['groundedness']}, {ev['declines']} declines", "nb23_eval_baseline.json"))
+    rows.append((
+        "Agent eval harness", f"{ev['n_scenarios']} scenarios, groundedness="
+        f"{ev['groundedness']}, evidence_consistency={ev['evidence_consistency']}, "
+        f"{ev['declines']} declines (small, hand-curated set -- not a large "
+        f"benchmark; exact 1.0s here are expected, not suspicious, unlike the "
+        f"retrieval row above)",
+        "10 hand-authored scenarios against real asset ids", "public-real",
+        "nb19_tools.py -> nb20_agent_graph.py -> nb23_eval_harness.py (jupytext --execute)",
+        GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 4: CP-SAT scheduler scale check --
 sch = read("nb21_schedule.json")
 if sch:
-    rows.append(("Scheduler scale", f"50 WOs placed in {sch['scale']['seconds']}s "
-                 f"({sch['scale']['status']}, optimality proven: "
-                 f"{sch['scale']['optimality_proven']})", "nb21_schedule.json"))
+    rows.append((
+        "CP-SAT scheduler scale check",
+        f"{sch['scale']['n']} work orders / 6 technicians: {sch['scale']['status']} "
+        f"in {sch['scale']['seconds']}s, optimality proven: "
+        f"{sch['scale']['optimality_proven']} (documented, expected behavior)",
+        "synthetic work orders (demo scheduling problem)", "synthetic",
+        "nb21_scheduler.py (jupytext --execute)", GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 4: end-to-end demo loop closure --
 demo = read("nb24_demo_audit.json")
 if demo:
-    rows.append(("End-to-end demo", f"{len(demo['alarms'])} alarms -> "
-                 f"{len(demo['schedule'])} scheduled in {demo['elapsed_seconds']}s",
-                 "nb24_demo_audit.json"))
+    rows.append((
+        "End-to-end demo loop closure",
+        f"{len(demo['alarms'])} alarms -> {len(demo['work_orders'])} drafts -> "
+        f"{len(demo['schedule'])} scheduled ({demo['solver_status']}); "
+        f"{demo['elapsed_seconds']}s wall time",
+        "real DuckDB cycles + real corpus + real CP-SAT solve", "public-real",
+        "nb24_end_to_end_demo.py (jupytext --execute)", GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 5: model registry promotion gate --
+led = read("promotion_ledger.json")
+if led:
+    refusals = sum(e["decision"] == "refused" for e in led["events"])
+    promos = sum(e["decision"] == "promoted" for e in led["events"])
+    rows.append((
+        "Model registry promotion gate",
+        f"{len(led['events'])} ledger events, {refusals} refusals, {promos} "
+        f"promotions -- regression refusal, missing-reason refusal, and "
+        f"improvement acceptance all exercised against real MLflow runs",
+        "real MLflow runs (aip/m2/rul-cmapss) + 1 synthetic regressed candidate",
+        "public-real (gate exercise); synthetic (one candidate, see plan.md §15)",
+        "nb26_registry_promotion.py (jupytext --execute)", GEN_COMMIT, CPU_DEVICE))
+
+# -- Phase 5: drift monitoring --
 dr = read("nb27_drift.json")
 if dr:
-    rows.append(("Drift monitoring", f"latency {dr['detection_latency_windows']} windows, "
-                 f"stationary FP rate {dr['false_positive_rate_stationary']}", "nb27_drift.json"))
+    rows.append((
+        "Drift monitoring (PSI + prediction KS)",
+        f"stationary FP rate={dr['false_positive_rate_stationary']}; "
+        f"{dr['drift_alerts']} alerts on injected drift; detection latency="
+        f"{dr['detection_latency_windows']} window(s); "
+        f"{dr['alerts_persisted']} alerts persisted to DuckDB",
+        "C-MAPSS real features (reference) + synthetic drift injection (test batches)",
+        "public-real (reference); synthetic (injected drift, by design)",
+        "nb27_drift_monitoring.py (jupytext --execute)", GEN_COMMIT, CPU_DEVICE))
 
 md = ["# NUMBERS.md — measured platform figures", "",
       "No claim enters this file without the exact command, commit hash, and device",
-      "that produced it. Every row's value carries a provenance label (synthetic |",
-      "public-real | not-yet-run) in its source note -- synthetic numbers prove code",
-      "paths, not accuracy. This header is re-emitted every time this notebook runs,",
-      "so it can never silently go stale.", "",
-      "| Metric | Value | Source artifact |", "|---|---|---|"]
-md += [f"| {a} | {b} | `{c}` |" for a, b, c in rows]
+      "that produced it. Every row must be labeled by provenance: `synthetic` (proves",
+      "a code path, not accuracy) | `public-real` (measured on real public data) |",
+      "`not-yet-run`. A metric that comes out exactly `1.0` is treated as suspected",
+      "leakage or a trivially easy eval set until proven otherwise, and is reported as",
+      "such, not quietly accepted -- enforced programmatically by this generator where",
+      "it can be (see the RAG retrieval row), not just stated as a rule.", "",
+      "This file is regenerated by `notebooks/phase5/nb28_deploy_quickstart.py`, which",
+      "always re-emits this header before the table on every run — so it never",
+      "silently loses this rule even after a real execution appends rows.", "",
+      "**RAG-corpus review reminder (standing, not a one-time note)**: several rows",
+      "below (RAG retrieval, RAG report faithfulness) come from a corpus that is",
+      "still assistant-drafted and marked DRAFT — the author's own review is",
+      "deliberately deferred, not removed (see AIP's `plan.md` §6 for the full",
+      "standing instruction and its four trigger points). No claim from these rows",
+      "may enter a paper, publication, or public write-up before that review happens.",
+      "", "| Metric | Value | Dataset | Provenance | Command | Commit | Device |",
+      "|---|---|---|---|---|---|---|"]
+md += [f"| {a} | {b} | {c} | {d} | `{e}` | {f} | {g} |" for a, b, c, d, e, f, g in rows]
 print(f"NUMBERS.md generator collected {len(rows)} rows from real artifacts "
-      f"(write {'ENABLED' if REGENERATE_NUMBERS else 'skipped -- see note above'})")
+      f"(write {'ENABLED' if REGENERATE_NUMBERS else 'skipped'})")
 assert len(rows) >= 5, "generator too sparse — run earlier phase notebooks first"
 if REGENERATE_NUMBERS:
     (REPO / "NUMBERS.md").write_text("\n".join(md) + "\n")
