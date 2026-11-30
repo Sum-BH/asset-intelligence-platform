@@ -234,3 +234,39 @@ on it, don't just run it and assume the result is additive.
 this checkout yet — all 22 exist only as jupytext `.py` twins. This
 session's real-data run was via the standalone pipeline script, not
 `make nb-exec`.
+
+## §10 — All four C-MAPSS subsets run for real (2026-11-30)
+
+Followed §9's FD001 run with the other three subsets, same command and
+commit (`5db92a3`), RUL cap=125, CPU via WSL2 — no further code changes
+needed, both §9 fixes (RUL-file parsing, duckdb API) held across all
+four. Recorded in `NUMBERS.md`.
+
+| Subset | Units (train/test) | Informative sensors | Best baseline | RMSE | NASA score |
+|---|---|---|---|---|---|
+| FD001 | 100 / 100 | 12 of 21 | gradient_boosting | 17.59 | 882.0 |
+| FD002 | 260 / 259 | 21 of 21 | random_forest | 17.64 | 2419.2 |
+| FD003 | 100 / 100 | 14 of 21 | gradient_boosting | 17.14 | 1076.9 |
+| FD004 | 249 / 248 | 21 of 21 | gradient_boosting | 19.02 | 2616.0 |
+
+**Pattern worth stating explicitly, not just tabulating**: FD002 and
+FD004 — the two subsets NASA generated under multiple operating
+conditions — both show *all 21* sensors as "informative" (vs. 12–14 of 21
+for the single-condition FD001/FD003), and both have a visibly worse NASA
+asymmetric score despite broadly similar RMSE. This is the expected,
+documented behavior of this dataset family (operating-condition variance
+swamps the simpler sensor-selection heuristic, and the NASA score's
+exponential penalty for late predictions makes it far more sensitive to
+the harder subsets' tail errors than RMSE is) — not a bug, and not yet a
+finding worth a paper claim on its own without comparing against a
+condition-normalizing baseline, which hasn't been built. Flagging the
+pattern here so it isn't rediscovered from scratch later.
+
+**One genuine operational finding from running four subsets back to
+back**: two pipeline runs against the same local `aip.duckdb` file
+cannot run concurrently — DuckDB holds an exclusive file lock, so a
+second `run_phase1_pipeline.py --dataset real --fd ...` invocation while
+another is still mid-run fails immediately with
+`IOException: Could not set lock on file`. Not a bug, just an undocumented
+constraint; noting it here so a future multi-subset sweep is scripted
+sequentially rather than parallelized by default.
