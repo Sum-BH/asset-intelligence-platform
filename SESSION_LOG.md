@@ -229,3 +229,23 @@ sequence.
 - **Next**: stage and commit the above (nb01/nb02/nb03/nb28 fixes,
   test_agents.py fix, NUMBERS.md/plan.md updates), show the file list,
   stop for approval as always.
+- Committed (`cab36c8`) and pushed.
+- **torch installed, NB04 run for real.** Confirmed WSL2 has real GPU
+  passthrough first (`nvidia-smi` inside WSL showed the desktop's RTX
+  4060 Ti directly). Installed CUDA 12.1 torch into the WSL venv (two
+  attempts hit transient network timeouts on different large CUDA
+  sub-packages, same flakiness as the NASA downloads earlier — resolved
+  by retrying with a longer `UV_HTTP_TIMEOUT`). Confirmed
+  `torch.cuda.is_available()` is genuinely `True`, not a silent CPU
+  fallback. Deliberately did not add torch to any `pyproject.toml` — it's
+  workstation-only/optional by this project's own design (reduced-mode
+  laptop shouldn't need a 2.5GB CUDA stack), so it stays an ad-hoc WSL
+  install, documented in `plan.md` §12 so it isn't mistaken for a
+  forgotten dependency later. Ran `nb04_cnn_rul.py` for real: RMSE=16.82
+  cycles on FD001 — the first result in this program where a more
+  complex model (1D-CNN) actually beat the simple sklearn baselines
+  (17.58/18.66), measured rather than assumed. Recorded RMSE-only in
+  `NUMBERS.md` (the notebook doesn't compute a NASA score). Full suite
+  re-run: 60 passed, 0 failed.
+- **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md, show the
+  file list, stop for approval as always.

@@ -349,3 +349,44 @@ dry-run, same as the standalone script).
 Full suite after all fixes, inside WSL2: **60 passed, 0 failed** — rerun
 twice (once after the agent-test fix, once after the NB28/NB03 schema
 change) to confirm neither follow-up broke anything.
+
+## §12 — torch installed, NB04 (1D-CNN) run for real (2026-11-30)
+
+§11 left NB04 self-skipped for lack of torch. Installed it into the WSL2
+venv (`uv pip install torch --index-url https://download.pytorch.org/whl/cu121`,
+the CUDA 12.1 build — confirmed first that WSL2 has real GPU passthrough
+via `nvidia-smi` inside WSL, showing the desktop's RTX 4060 Ti directly).
+Two download attempts hit transient network timeouts on different large
+CUDA sub-packages each time (same flakiness pattern as the NASA dataset
+downloads in §9) — resolved by retrying with `UV_HTTP_TIMEOUT=300`, which
+completed in full on the next attempt (~8 minutes, ~2.5GB). Confirmed
+after install: `torch.cuda.is_available()` → `True`,
+`torch.cuda.get_device_name(0)` → `"NVIDIA GeForce RTX 4060 Ti"` — genuine
+GPU passthrough, not a CPU fallback silently mislabeled.
+
+**Deliberately not added to any `pyproject.toml`.** NB04's own docstring
+("WORKSTATION... requires torch + CUDA... Cells self-skip if torch is
+absent") and `CLAUDE.md`'s own hardware rule ("treat GPU as an
+accelerator, never a requirement... nothing here should need more than
+4GB to run in reduced mode") both treat torch as optional, workstation-
+only. Declaring it as a hard dependency would force the ASUS laptop's
+4GB-VRAM reduced-mode path to install a ~2.5GB CUDA stack it's not meant
+to need. Installed ad hoc into the WSL venv only, documented here so a
+future session understands why it works in WSL without being a tracked
+dependency anywhere, rather than assuming it's missing or forgotten.
+
+Ran `nb04_cnn_rul.py` for real: 30-cycle sliding windows, a 3-layer 1D-CNN
+(Conv1d 32→64→64, BatchNorm, AdaptiveAvgPool, 2-layer head), 30 epochs,
+AdamW, trained and evaluated on GPU. **Result: RMSE=16.82 cycles on
+C-MAPSS FD001 — beats both sklearn baselines** (gradient_boosting 17.58
+from the notebook pipeline in §11, random_forest 18.66 from the
+standalone script in §9). This is the first time in this program that a
+more complex model has actually been measured to beat the simple
+baselines, rather than assumed to. The notebook only logs RMSE to MLflow
+(no NASA score computed here, unlike NB03) — recorded honestly as
+RMSE-only in `NUMBERS.md`, not backfilled with a computed NASA figure the
+notebook itself never produced.
+
+Full suite re-run after the torch install: **60 passed, 0 failed** — the
+install touched no repo code, so this mainly confirms the new, much
+larger WSL venv didn't introduce any import-order or dependency conflict.
