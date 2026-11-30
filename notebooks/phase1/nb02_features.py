@@ -15,10 +15,13 @@ import polars as pl
 DATA_DIR = Path("../../data")
 con = duckdb.connect(str(DATA_DIR / "interim/nb_aip.duckdb"), read_only=True)
 FD = con.execute("SELECT DISTINCT fd_set FROM cycles").fetchone()[0]
+# .execute() returns the connection/cursor itself in this duckdb version,
+# not a DuckDBPyRelation -- .arrow() belongs to the latter (via .sql()).
+# The cursor's own Arrow-export method is .to_arrow_table(), not .arrow().
 train = pl.from_arrow(con.execute(
-    "SELECT * FROM cycles WHERE fd_set=? AND split='train'", [FD]).arrow())
+    "SELECT * FROM cycles WHERE fd_set=? AND split='train'", [FD]).to_arrow_table())
 test = pl.from_arrow(con.execute(
-    "SELECT * FROM cycles WHERE fd_set=? AND split='test'", [FD]).arrow())
+    "SELECT * FROM cycles WHERE fd_set=? AND split='test'", [FD]).to_arrow_table())
 print(FD, train.shape, test.shape)
 
 # %% [markdown]

@@ -270,3 +270,82 @@ another is still mid-run fails immediately with
 `IOException: Could not set lock on file`. Not a bug, just an undocumented
 constraint; noting it here so a future multi-subset sweep is scripted
 sequentially rather than parallelized by default.
+
+## §11 — First real notebook execution: phase1 NB01-06 (2026-11-30)
+
+Until now, every real-data result in this file came from the standalone
+`scripts/run_phase1_pipeline.py`, not from the notebooks themselves —
+flagged explicitly in §9 as a gap ("no notebook has actually been executed
+end-to-end in this checkout"). Closed that gap: ran `nb01_ingest_eda.py`
+through `nb06_llm_diagnosis.py` for real via
+`jupytext --to ipynb --set-kernel python3 --execute`, inside WSL2 (NB01/
+NB02 need duckdb). `nb01_ingest_eda.py` auto-detects real data
+(`USE_REAL = (DATA_DIR / "raw/cmapss/train_FD001.txt").exists()`), so once
+C-MAPSS was downloaded (§9), running it used real FD001 automatically, not
+synthetic.
+
+**Three more real, pre-existing bugs found, all fixed** (none caught by
+the unit test suite, same pattern as §9 — notebooks are pre-promotion code
+that duplicates module logic, and had never actually been run against
+real files before):
+
+1. `nb01_ingest_eda.py`'s own inline `parse_cmapss()` had the identical
+   NASA trailing-space bug already fixed in `aip_data/cmapss.py` (§9) —
+   this notebook predates that promotion and never got the fix
+   independently. Fixed the same way (`extra_columns="ignore"`).
+2. The same notebook's inline RUL-file read had the identical trailing-
+   space-makes-it-a-string bug already fixed in `cmapss.attach_test_rul`
+   (§9). Fixed the same way (`.str.strip_chars().cast(pl.Int32)`).
+3. `nb02_features.py` called `con.execute(...).arrow()` to pull a DuckDB
+   query result into polars via Arrow. In the installed duckdb version
+   (2.0.1), `.execute()` returns the connection/cursor itself, not a
+   `DuckDBPyRelation` — `.arrow()` belongs to the latter (reached via
+   `.sql()`), not to a cursor. The cursor's own method turned out to also
+   not be `.fetch_arrow_table()` (first guess, also wrong) but
+   `.to_arrow_table()` — confirmed by directly introspecting the object's
+   methods in WSL2 rather than guessing a second time.
+
+**One real test-isolation bug found and fixed, caused by this session's
+own real-data work** (not pre-existing — a direct consequence of §9/§11
+actually populating real data where only emptiness or synthetic fixtures
+sat before): `modules/m5_agentic_orchestration/tests/test_agents.py::
+test_declines_on_absent_evidence` asserted that asset `"ghost-asset-99"`
+gets declined for lack of evidence. `aip_agents.tools.query_signals()`
+strips non-digits from the asset id to get a unit number (`"ghost-
+asset-99"` → unit `99`) and looks it up in the real, ambient
+`data/interim/nb_aip.duckdb` — the exact file NB01 writes. The test's
+"absent evidence" guarantee was never actually isolated; it was accidental,
+contingent on that shared file happening to be empty or lacking unit 99.
+Once NB01 populated it with real FD001 data (100 real units, unit 99
+included), the test silently stopped testing the decline path and failed
+for the first time only once real data made the collision real. Fixed by
+using `"ghost-asset-999999"` — past the max unit count across every real
+C-MAPSS subset (260, in FD002) — with a comment explaining why, so the
+next person doesn't pick a "big enough" number that stops being big
+enough once a dataset grows.
+
+**Also fixed while in this code**: `notebooks/phase5/nb28_deploy_quickstart.py`
+hardcoded its RUL-best-baseline row's provenance note as `"nb03_best.json
+(synthetic FD00S; re-measure on real FD001)"` — a claim that was accurate
+when written but went stale the moment `nb03_best.json` reflected a real
+run, which it now does. `nb03_baselines_mlflow.py` now also writes
+`fd_set` into that JSON; NB28 reads it and labels the row `synthetic` or
+`public-real` dynamically instead of asserting one hardcoded forever.
+
+**Real results**: NB01 confirmed real data end-to-end (20631 train rows,
+100 units — matches FD001 exactly). NB03's notebook-pipeline result:
+gradient_boosting RMSE=17.58 cycles, NASA score=879.6 — close to but not
+identical to the standalone script's FD001 figure (17.59/882.0, §9), a
+useful independent cross-check that both pipelines agree closely on the
+same real data without being bit-identical (different feature-engineering
+code paths, same underlying signal). Recorded in `NUMBERS.md`. NB04
+(1D-CNN) self-skipped as designed (`torch available: False` — not
+installed in the WSL venv; this is documented, honest behavior, not a
+failure) — installing torch there, if a real CNN figure is wanted, is a
+follow-up, not done in this pass. NB05/NB06 ran clean (NB05 still
+synthetic-only by design; NB06's Ollama call fell back to its documented
+dry-run, same as the standalone script).
+
+Full suite after all fixes, inside WSL2: **60 passed, 0 failed** — rerun
+twice (once after the agent-test fix, once after the NB28/NB03 schema
+change) to confirm neither follow-up broke anything.

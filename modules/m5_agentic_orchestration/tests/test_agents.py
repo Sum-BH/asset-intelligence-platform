@@ -104,7 +104,15 @@ def test_no_approval_without_human():
 def test_declines_on_absent_evidence():
     g = build_graph()
     cfg = {"configurable": {"thread_id": "t-decline"}}
-    wo = g.invoke({"asset_id": "ghost-asset-99"}, cfg)["work_order"]
+    # query_signals() strips non-digits from asset_id to get a unit number
+    # and looks it up in the real, ambient data/interim/nb_aip.duckdb --
+    # whichever real C-MAPSS run last populated it (max unit count 260
+    # across all FD subsets). "ghost-asset-99" used to miss only because
+    # that file was empty/absent; once real data populates it, unit 99
+    # is a real unit and this test silently stopped testing the decline
+    # path. Use a unit number past any real dataset's range instead of
+    # relying on the file happening to be empty.
+    wo = g.invoke({"asset_id": "ghost-asset-999999"}, cfg)["work_order"]
     assert wo["status"] == "declined" and wo["duration_h_est"] == 0
 
 

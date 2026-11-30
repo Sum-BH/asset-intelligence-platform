@@ -67,6 +67,6 @@ for name, model in MODELS.items():
     print(f"{name:20s} RMSE={m['rmse']:6.2f}  NASA={m['nasa_score']:8.1f}")
 
 best = min(results, key=lambda k: results[k]["rmse"])
-json.dump({"best_model": best, **results[best]},
+json.dump({"best_model": best, "fd_set": FD, **results[best]},
           open(DATA_DIR / "processed/nb03_best.json", "w"), indent=2)
 print("best:", best, "| NB03 complete.")

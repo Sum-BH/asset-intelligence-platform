@@ -158,3 +158,74 @@ sequence.
   cmapss.py RUL-parsing fix, smoke_test.py fetchone fix, the two newly
   ported scripts, NUMBERS.md/LIMITATIONS.md/plan.md updates), show the
   file list, stop for approval as always.
+- Committed (`5db92a3`) and pushed.
+- **All four C-MAPSS subsets run for real.** Ran
+  `scripts/run_phase1_pipeline.py --dataset real` for FD002, FD003, FD004
+  (FD001 already done above) — no further code changes needed, both
+  earlier fixes held across all four. Results: FD002 best random_forest
+  RMSE=17.64/NASA=2419.2; FD003 best gradient_boosting RMSE=17.14/
+  NASA=1076.9; FD004 best gradient_boosting RMSE=19.02/NASA=2616.0. Found
+  and documented a real pattern (not a bug): the two multi-operating-
+  condition subsets (FD002/FD004) both use all 21 sensors as
+  "informative" and both score consistently worse on the NASA metric
+  despite similar RMSE to the single-condition subsets. Also found a real
+  operational constraint: two pipeline runs can't share the local
+  `aip.duckdb` file concurrently (exclusive file lock) — subsets had to
+  run sequentially, not in parallel. Recorded in `NUMBERS.md`/`plan.md`
+  §10. Committed (`04d37eb`) and pushed.
+- **AEE Stage 4 P0 charter**, moved to directly from AIP's real-data
+  work per the program's stage sequence. Adopted two Stage-0-audit
+  findings: corrected ADR-001's event count for CARE to Compare (44
+  published/45 current-Zenodo, not the ~28 figure that described an
+  unrelated dataset) and removed AEE's `langchain-ollama` pin. Wrote
+  AEE's `00_charter/README.md`, `docs/adr/001`+`005`, `docs/DATA.md`,
+  `docs/LIMITATIONS.md`, `CLAUDE.md`, `plan.md`, `SESSION_LOG.md`.
+  Flagged a CC BY-SA 4.0 share-alike nuance for any future derived-data
+  publication. Folded in AEE's own pending `start.ps1`
+  `UV_PROJECT_ENVIRONMENT` fix. No Phase 1+ code written. Committed
+  (`67305f0`) and pushed.
+- **SIE Stage 5 P0 charter**, same pattern. Resolved "Design Problem A"
+  by evidence (TEP's 20-fault taxonomy has no sensor-fault class, so
+  synthetic injection is necessary) and removed SIE's `langchain-ollama`
+  pin. Wrote SIE's `00_charter/README.md` (with a concrete, measurable
+  "contaminated decision" definition for its Phase 3), `docs/adr/001`+
+  `007` (numbered to match `.env.example`'s pre-existing forward
+  reference), `docs/DATA.md`, `docs/LIMITATIONS.md`, `CLAUDE.md`,
+  `plan.md`, `SESSION_LOG.md`. Flagged 3W's instrument-fault relevance as
+  genuinely unverified. Folded in SIE's own pending `start.ps1` fix. No
+  Phase 1+ code written. Committed (`81ca6e0`) and pushed. This closed
+  out the P0/charter stage for all three repos in the series.
+- **First real notebook execution: phase1 NB01-06.** Moved back to AIP
+  per the user's explicit direction for "more AIP real-data work."
+  `nb01_ingest_eda.py` auto-detects real data and picked up the real
+  FD001 files downloaded earlier without any code change. Found and
+  fixed three more real bugs surfaced only by actually running these
+  notebooks for the first time (all documented in detail in `plan.md`
+  §11, not repeated here): the same NASA trailing-space bug recurring in
+  NB01's own pre-promotion inline parser (twice — the main parse and the
+  RUL-file read), and `nb02_features.py` calling a `.arrow()` method that
+  doesn't exist on this duckdb version's cursor object (fixed to
+  `.to_arrow_table()`, found by directly introspecting the object rather
+  than guessing a second time after `.fetch_arrow_table()` also failed).
+  Also found and fixed a real test-isolation bug this session's own
+  real-data work caused: `test_declines_on_absent_evidence` relied on
+  asset `"ghost-asset-99"` mapping to a nonexistent unit 99 in the shared
+  `data/interim/nb_aip.duckdb` — true only by accident while that file
+  was empty, false the moment NB01 populated it with real FD001 data
+  (which has 100 real units, 99 included). Fixed by using a unit number
+  past any real dataset's range instead of relying on ambient emptiness.
+  Also fixed a staleness bug noticed while in this code:
+  `nb28_deploy_quickstart.py` hardcoded its RUL-row provenance note as
+  "synthetic FD00S" unconditionally — added `fd_set` to `nb03_best.json`
+  so NB28 derives `synthetic`/`public-real` dynamically instead. NB01-03,
+  05, 06 ran clean on real data; NB04 (1D-CNN) self-skipped as designed
+  (torch not installed in the WSL venv — documented, honest behavior).
+  Recorded NB03's notebook-pipeline result in `NUMBERS.md`
+  (gradient_boosting RMSE=17.58/NASA=879.6 — a close independent
+  cross-check against the standalone script's 17.59/882.0 on the same
+  real FD001 data, not bit-identical since the two pipelines' feature
+  code differs). Full suite re-run twice after the fixes: 60 passed, 0
+  failed both times.
+- **Next**: stage and commit the above (nb01/nb02/nb03/nb28 fixes,
+  test_agents.py fix, NUMBERS.md/plan.md updates), show the file list,
+  stop for approval as always.

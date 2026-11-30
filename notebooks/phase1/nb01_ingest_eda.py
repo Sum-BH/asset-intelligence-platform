@@ -89,8 +89,12 @@ COLS = ["unit_id", "cycle", *OP, *S]
 
 
 def parse_cmapss(path: Path) -> pl.DataFrame:
+    # NASA's real files end each line with a trailing space -> one extra
+    # empty column (28 raw vs. 26 real here, since synthetic data lacks
+    # it) -- same quirk already fixed in aip_data/cmapss.py; this notebook
+    # predates that promotion, so it needs the same fix independently.
     df = pl.read_csv(path, separator=" ", has_header=False, truncate_ragged_lines=True,
-                     new_columns=COLS,
+                     new_columns=COLS, extra_columns="ignore",
                      schema_overrides={"unit_id": pl.Int32, "cycle": pl.Int32})
     return df.select(COLS).drop_nulls(subset=["unit_id", "cycle"])
 
@@ -112,7 +116,9 @@ train = train.with_columns(
     .clip(upper_bound=RUL_CAP).alias("rul"))
 
 final = pl.read_csv(base / f"RUL_{FD}.txt", has_header=False,
-                    new_columns=["final_rul"]).with_row_index("idx")
+                    new_columns=["final_rul"]).with_columns(
+    pl.col("final_rul").cast(pl.Utf8).str.strip_chars().cast(pl.Int32)
+).with_row_index("idx")
 final = final.with_columns((pl.col("idx") + 1).cast(pl.Int32).alias("unit_id"))
 test = (test.join(final.select("unit_id", "final_rul"), on="unit_id", how="left")
         .with_columns((pl.col("cycle").max().over("unit_id") - pl.col("cycle")

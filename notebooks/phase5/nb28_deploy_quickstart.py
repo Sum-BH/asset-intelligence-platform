@@ -75,8 +75,14 @@ def read(name):
 rows = []
 best = read("nb03_best.json")
 if best:
+    # fd_set added 2026-11-30 so this note never hardcodes a provenance
+    # claim that goes stale the next time NB03 is re-run on different
+    # data -- "FD00S" is NB01's synthetic placeholder; anything else
+    # (FD001-FD004) is real C-MAPSS.
+    fd = best.get("fd_set", "unknown")
+    prov = "synthetic" if fd == "FD00S" else "public-real"
     rows.append(("RUL best baseline", f"{best['best_model']} RMSE {best['rmse']:.2f} cycles",
-                 "nb03_best.json (synthetic FD00S; re-measure on real FD001)"))
+                 f"nb03_best.json ({prov}, {fd})"))
 ret = read("retrieval_metrics.json")
 if ret:
     rows.append(("RAG retrieval", f"hit@5 {ret['hybrid']['hit@5']}, MRR {ret['hybrid']['mrr']}",
