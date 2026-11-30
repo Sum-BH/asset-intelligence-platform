@@ -276,3 +276,32 @@ sequence.
   `plan.md` §13. Full suite: 60 passed, 0 failed, no repo code changed.
 - **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md, show the
   file list, stop for approval as always.
+- Committed (`441935c`) and pushed.
+- **Phase4 (agents + optimizer) run for real: NB19-24.** The
+  "ghost-asset-99" real-data test-isolation bug (first found in
+  `test_agents.py`) recurred twice more in this notebook chain's own
+  duplicated pre-promotion code — NB20's decline demo, and NB23's eval
+  harness, where it was actually worse: one of its three decline
+  scenarios (`"not-an-asset"`, no digits) silently defaulted to unit 1
+  via the lookup's own `or 1` fallback, meaning 2 of 3 decline scenarios
+  would have silently broken without the fix. Fixed both the same way as
+  before. Separately, NB22 (MCP server) hit a real major-version break:
+  `mcp>=1.28.1` had no upper bound, so a fresh install resolved to mcp
+  2.3.0, which dropped the entire decorator-based tool-registration API
+  this notebook and its conversion target are built against (confirmed
+  via the package's own error message naming the exact migration path).
+  Chose to pin `mcp<2` rather than attempt a speculative rewrite against
+  an unfamiliar v2 API — fixed in
+  `modules/m5_agentic_orchestration/pyproject.toml`, then regenerated
+  `uv.lock` with `uv lock` (safe — unlike `uv sync`, it never touches the
+  installed environment or prunes other repos' packages). Confirmed
+  consistent on both the WSL2 venv and the native Windows venv. Real
+  results: NB21's scheduler scale check reproduced its own documented
+  "honest finding" exactly (50 WOs/6 techs, FEASIBLE not OPTIMAL within
+  budget); NB24 closed the full sense→detect→diagnose→prescribe→
+  schedule→act loop for real — 2 alarms → 2 drafts → 2 approved → 2
+  scheduled in 2.0s. Full detail in `plan.md` §14. Full suite after all
+  fixes: 60 passed, 0 failed.
+- **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md plus the
+  nb20/nb23/m5-pyproject/uv.lock fixes, show the file list, stop for
+  approval as always.

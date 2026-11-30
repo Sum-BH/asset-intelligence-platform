@@ -34,8 +34,15 @@ exec("\n".join(ln for ln in _g.splitlines()
 SCENARIOS = [
     {"id": "sc-signal-only", "asset_id": "unit-3", "expect": "any"},
     {"id": "sc-signal-only-2", "asset_id": "unit-7", "expect": "any"},
-    {"id": "sc-decline-ghost", "asset_id": "ghost-asset-99", "expect": "declined"},
-    {"id": "sc-decline-empty", "asset_id": "not-an-asset", "expect": "declined"},
+    # query_signals() strips non-digits from asset_id to get a unit number
+    # and looks it up in the real, ambient data/interim/nb_aip.duckdb (max
+    # 260 units across all real C-MAPSS subsets). "ghost-asset-99" -> unit
+    # 99 and "not-an-asset" -> no digits -> unit 1 (the `or 1` default)
+    # both used to decline only while that file was empty or lacked those
+    # units; both are real units now. Same bug already found and fixed in
+    # test_agents.py and NB20 (plan.md §11/§14) -- fixed the same way here.
+    {"id": "sc-decline-ghost", "asset_id": "ghost-asset-999999", "expect": "declined"},
+    {"id": "sc-decline-empty", "asset_id": "not-an-asset-999999", "expect": "declined"},
     {"id": "sc-decline-blank", "asset_id": "zzz-000", "expect": "declined"},
     {"id": "sc-field-unit", "asset_id": "unit-7A", "expect": "work_order"},
     {"id": "sc-thermal", "asset_id": "panel-2", "expect": "work_order"},

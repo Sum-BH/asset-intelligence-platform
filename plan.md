@@ -487,3 +487,80 @@ checking the printed output.
 
 Full suite after NB07-12 (no code changes were needed): **60 passed, 0
 failed**.
+
+## §14 — Phase4 (agents + optimizer) run for real: NB19-24 (2026-11-30)
+
+Ran all six phase4 notebooks for real, via WSL2. `mcp`, `rank_bm25`,
+`duckdb`, `ortools` all already installed.
+
+**The "ghost-asset-99" bug (§11) recurs twice more, by design pattern not
+coincidence**: NB19-24's pre-promotion code duplicates `query_signals()`'s
+digit-stripping unit lookup independently in several places (the same way
+NB01 duplicated `cmapss.py`'s parser), so the same real-data collision
+recurs everywhere that logic is copied, not just once.
+- **NB20**'s own decline-path demo used `"ghost-asset-99"` (unit 99, now
+  real) — fixed to `"ghost-asset-999999"`, same pattern as `test_agents.py`.
+- **NB23**'s eval harness had it *twice*, one worse than the original:
+  `"ghost-asset-99"` (unit 99) and `"not-an-asset"` — the latter has **no
+  digits at all**, so `re.sub(r"\D", "", asset_id) or 1` falls through to
+  its `or 1` default, silently mapping to **unit 1**, which is not just
+  real but the very first unit in any subset. Only the harness's third
+  decline scenario, `"zzz-000"` (→ unit 0, never a real C-MAPSS unit,
+  1-indexed), was actually safe. Without the fix, 2 of 3 decline
+  scenarios would have silently stopped testing the decline path, and
+  `assert summary["declines"] >= 2` would have failed outright. Fixed
+  both to `*-999999` suffixes, same pattern.
+
+This pattern (real data silently breaking a decline test that was only
+ever "passing" by the accident of ambient emptiness) is now confirmed
+three times (`test_agents.py`, NB20, NB23) across this program. Worth
+remembering as a class of bug, not three unrelated ones, if a fourth
+instance turns up later (e.g. in `aip_serve`'s API tests, not yet
+exercised against real data).
+
+**NB22 (MCP server) hit a real major-version break, unrelated to the
+decline-bug pattern**: `mcp>=1.28.1` in
+`modules/m5_agentic_orchestration/pyproject.toml` has no upper bound, so
+a fresh install resolved to **mcp 2.3.0**, whose `Server` class dropped
+the `@server.list_tools()`/`@server.call_tool()` decorator API this
+notebook (and its conversion target, `aip_agents/mcp_server.py`) are
+built against entirely — `FastMCP` was renamed to `MCPServer` and the
+whole tool-registration model changed. Confirmed via the package's own
+`ModuleNotFoundError` message, which named the exact migration path
+rather than guessing. **Did not attempt to migrate the code to the new
+v2 API** — that would mean rewriting production-intended tool-
+registration code against an SDK surface this session has no verified
+knowledge of beyond one error message, which is a worse risk than
+pinning. Fixed by constraining `mcp>=1.28.1,<2` in
+`modules/m5_agentic_orchestration/pyproject.toml` and regenerating
+`uv.lock` with `uv lock` (not `uv sync` — `uv lock` only resolves and
+writes the lockfile, never touches the installed environment, so it
+doesn't risk pruning AEE's/SIE's packages from the shared venv the way
+`uv sync` would). Confirmed consistent on both the WSL2 venv (where
+`uv pip install -e modules/m5_agentic_orchestration` was re-run to
+verify no conflict) and the native Windows venv (where `uv run ruff`
+triggered the same resolution). **Revisit this pin deliberately, not by
+dropping it**, if `aip_agents/mcp_server.py` is ever actually written and
+someone wants the v2 API's capabilities.
+
+**Real results**: NB19's tool fixtures confirmed against real artifacts
+(`query_signals("unit-3")` — real cycles, real `nb03_best.json` RUL
+model). NB20's full draft→interrupt→approve/reject/decline paths all
+exercised against the real graph. NB21's demo assertion suite passed,
+and its documented "honest finding" (50 WOs / 6 technicians: FEASIBLE in
+10.01s, 0 unscheduled, optimality NOT proven within the time budget) was
+reproduced exactly as the notebook's own prose describes it — this
+wasn't a new finding, just a confirmation the documented behavior still
+holds. NB22's in-process MCP verification passed (3 tools advertised,
+write-tool guard refused as designed). NB23's scenario harness: 10
+scenarios, 3 declines (after the fix), groundedness=1.0,
+evidence_consistency=1.0, expectation_match=1.0 — all exactly 1.0, but
+on a small (10-scenario) hand-curated set, not a large benchmark, so this
+isn't the same kind of "suspiciously easy" signal as §13's retrieval
+hit@5=1.0; it's expected for a deliberately-curated regression baseline,
+not something requiring the same scrutiny. **NB24 closed the full loop
+for real**: 2 alarms → 2 drafts → 2 approved (human-gated) → 2 scheduled,
+2.0s wall time (budget 180s) — the complete sense→detect→diagnose→
+prescribe→schedule→act loop, actually executed end to end, not assumed.
+
+Full suite after all fixes: **60 passed, 0 failed**.

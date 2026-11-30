@@ -177,7 +177,12 @@ assert rej["status"] == "rejected" and rej["reviewer_note"]
 print("rejected path OK:", rej["reviewer_note"])
 
 cfg3 = {"configurable": {"thread_id": "demo-decline"}}
-dec = graph.invoke({"asset_id": "ghost-asset-99"}, cfg3)["work_order"]
+# query_signals() strips non-digits from asset_id to get a unit number and
+# looks it up in the real, ambient data/interim/nb_aip.duckdb (max 260
+# units across all real C-MAPSS subsets) -- "ghost-asset-99" used to miss
+# only while that file was empty; same bug already found and fixed in
+# modules/m5_agentic_orchestration/tests/test_agents.py (plan.md §11).
+dec = graph.invoke({"asset_id": "ghost-asset-999999"}, cfg3)["work_order"]
 assert dec["status"] == "declined" and graph.get_state(cfg3).next == ()
 print("declined path OK:", dec["recommended_action"][:60])
 
