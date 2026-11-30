@@ -15,3 +15,7 @@ HF energy rising without envelope peaks usually means lubrication, not bearing g
 Immediate regrease trial; if no response, escalate to bearing inspection.
 ## Pitfalls
 Over-greasing causes the same temperature rise - check grease escape paths and quantities.
+## Related fault modes
+Starvation from a blocked or degraded supply line behaves differently from simple under-greasing: temperature rise is sharper (can exceed 1 degC/hour rather than /week) and a regrease trial will show little or no response if the new grease isn't actually reaching the bearing - check the line, not just the schedule, before escalating to bearing replacement.
+## Cross-check
+A regrease trial response of 20-50% HF reduction (not the clean >50% in the main heuristic) is ambiguous - pull an oil/grease sample and check for the wear-metal signature in `heur-oil-0015` rather than guessing between "partial starvation" and "early geometric defect."

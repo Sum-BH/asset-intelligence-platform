@@ -92,5 +92,26 @@ sequence.
   suite afterward: 60 passed, 0 failed, 0 errors. Updated `plan.md` §7,
   `CLAUDE.md`, and `docs/LIMITATIONS.md` with the exact diagnosis and the
   reproducible WSL2 setup.
-- **Next**: stage and commit this fix + doc updates, show the file list,
-  stop for approval as always.
+- Committed (`70ee46d`) and pushed.
+- **RAG corpus deepened.** User asked about the RAG-corpus-rewrite
+  workstream; discovered and corrected a mistake — the assistant had
+  initially described the 12 corpus docs as near-empty stubs based on a
+  truncated read, when they actually already had complete, substantive
+  content (Symptom/Heuristic/Action window/Pitfalls). Corrected this to
+  the user directly before proceeding. User then explicitly asked the
+  assistant to draft/deepen the corpus content itself and deferred their
+  own review ("I am not going to review now... keep this documented and
+  tell me at the appropriate time") — overriding the original "mine to
+  write, not yours" scoping for now, with the review step deferred, not
+  removed. Deepened all 12 existing docs (added related-fault-mode and
+  cross-check sections) and wrote 6 new docs filling real coverage gaps
+  (bearing inner-race/ball/cage defects, looseness/resonance
+  discrimination, oil analysis, broken-rotor-bar/eccentricity, gear
+  progression staging, a condition-monitoring methodology standard
+  summary) — deliberately staying out of SIE's actual territory
+  (signal-based sensor-drift detection). Verified: m4 test suite still
+  passes (10/10), pre-commit hook passes clean. Updated `plan.md` §6 and
+  `.agent-notes/aip_aee_sie_program.md` with the standing reminder to
+  surface this to the user at the right trigger points later.
+- **Next**: stage and commit the corpus expansion + doc updates, show the
+  file list, stop for approval as always.

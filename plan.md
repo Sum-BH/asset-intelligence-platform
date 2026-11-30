@@ -53,15 +53,47 @@ licensing is disputed between its UCI listing (CC BY 4.0) and the author's
 own upload (CC BY-NC-SA), and it was never part of the locked two-dataset
 ledger AIP actually uses (C-MAPSS, IMS bearings). See `docs/DATA.md`.
 
-## §6 — RAG corpus rewrite: owned by the user, blocks m4 paper claims
+## §6 — RAG corpus: assistant-drafted, user review deferred, still blocks m4 paper claims
 
-`data/corpus/` holds 12 self-authored markdown knowledge-base documents for
-the RAG module (m4). Several carry `review_status: DRAFT — rewrite before
-publishing` headers. This rewrite is explicitly **not an agent task** — it
-is owned by the repo's author, and **no claim about m4's retrieval or
-report-generation quality may appear in any paper or publication until the
-corpus is rewritten**. This is a standing blocker, not a one-time TODO —
-re-check it before every m4-related publication claim.
+`data/corpus/` holds 18 markdown knowledge-base documents for the RAG
+module (m4) — the original 12 (deepened) plus 6 new ones filling real
+coverage gaps (inner-race/ball/cage bearing defects, looseness/resonance
+discrimination, oil analysis and wear-particle trending, broken-rotor-bar
+and eccentricity signatures, gear pitting-to-spalling staging, and a
+general condition-monitoring methodology standard summary). Every one
+still carries `review_status: DRAFT — rewrite before publishing`.
+
+**Correction to an earlier assumption in this file**: this was originally
+scoped as "owned by the user, not an agent task" — true for the *original*
+12, which the user had already personally verified as paraphrased with no
+copyright exposure. On 2026-11-30, the user explicitly asked the assistant
+to draft and deepen the content directly instead, deferring their own
+review to later: **"I am not going to review now. We are going to build
+all of these three projects first, and then I'll circle back to this, but
+keep this documented and tell me at the appropriate time."**
+
+So, as of now: the content is assistant-drafted technical writing (broadly
+correct, industry-standard condition-monitoring knowledge), not yet
+reviewed, rewritten into the user's own voice, or verified against their
+own field experience. **The original blocking rule still applies and is
+not weakened by this**: no claim about m4's retrieval or report-generation
+quality may appear in any paper, publication, or LinkedIn post until the
+user has done that review pass — the deferral is about *timing*, not about
+removing the requirement. The two standard-summary documents
+(`std-iso10816-0011`, `std-iso4406-0012`, `std-iso17359-0018`) specifically
+need the user's own knowledge of the real standards to confirm the
+paraphrasing doesn't drift too close to copyrighted text — this assistant
+has no access to the actual paid standard documents to verify that itself,
+only general public knowledge of the concepts.
+
+**Standing instruction, to be surfaced proactively, not just left here**:
+remind the user about this review before any of the following happens —
+(1) any m4/RAG claim enters `docs/research/claims.md` or a paper draft,
+(2) any faithfulness/grounding figure for m4 is recorded in `NUMBERS.md`,
+(3) this repo's visibility changes from private to public, (4) any
+LinkedIn post or public write-up references the knowledge base's quality.
+Whoever (or whatever session) reaches any of those points should check
+this section first.
 
 ## §7 — Install and test state (2026-11-30)
 

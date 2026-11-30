@@ -15,3 +15,7 @@ Judge by delta-T between like components under similar load, not absolute temper
 Per delta-T bands above; always re-scan after torque correction.
 ## Pitfalls
 Emissivity and reflections lie - shiny lugs read cold. Load must exceed ~40% for meaningful comparison.
+## Related fault modes
+The same delta-T banding applies to motor frames and bearing housings, but the baseline comparison changes: compare a bearing housing against its own trend and against the opposite (non-driven) end of the same motor under the same load, not against an unrelated "sibling" component - motors don't come in matched pairs the way three-phase connections do.
+## Cross-check
+A hot bearing housing with no corresponding envelope-spectrum peak (`heur-vib-0001`) is more likely a lubrication or cooling problem (`heur-lub-0006`) than a developing geometric defect - thermal imaging catches the temperature consequence, vibration catches the mechanical cause; use both before condemning a bearing on temperature alone.

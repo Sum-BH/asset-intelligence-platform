@@ -15,3 +15,7 @@ Treat RUL as a planning distribution, not a date. Use the model's validation RMS
 Schedule intervention so that work completes before (predicted RUL - 1 RMSE) elapses.
 ## Pitfalls
 RUL models trained on run-to-failure data underestimate life after partial repairs - reset baselines post-maintenance.
+## Related fault modes
+A model's RMSE is only a floor, not a ceiling, on real-world uncertainty - it's measured on held-out data from the same operating regime the model was trained on. A unit running outside that regime (different load profile, different environment) will have worse real uncertainty than its reported validation RMSE suggests, even though the number itself hasn't changed. Treat RMSE as "best case" uncertainty, not "typical" uncertainty, once a unit's operating conditions drift from training conditions.
+## Cross-check
+RUL is a prediction about the future; it is not evidence that the sensors feeding it are trustworthy right now. A falling RUL trajectory and a drifting or fouled sensor can look identical from the model's output alone - corroborate with an independent check (a second sensor, a physical inspection, or a data-quality heuristic such as `heur-sensor-0010`) before treating a sharp RUL drop as physical evidence of degradation rather than an instrumentation artifact.
