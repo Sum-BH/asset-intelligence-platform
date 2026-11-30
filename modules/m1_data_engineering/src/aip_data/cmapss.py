@@ -34,6 +34,10 @@ def parse_cmapss_file(path: str | Path) -> pl.DataFrame:
         has_header=False,
         truncate_ragged_lines=True,
         new_columns=COLUMNS,
+        extra_columns="ignore",  # NASA files end each line with a trailing
+        # space, producing one extra empty field (27 raw columns, 26 real
+        # ones) -- newer polars rejects the new_columns length mismatch
+        # unless told to ignore the extra column explicitly.
         schema_overrides={"unit_id": pl.Int32, "cycle": pl.Int32},
     )
     # NASA files end lines with trailing spaces -> possible null padding columns

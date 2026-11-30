@@ -78,27 +78,42 @@ creating its own.
 **Pre-commit hook**: passes clean against the full tree, zero Section 4
 (banned vocabulary) or I1 (cross-repo coupling) violations.
 
-**Tests**: 24 passed (`shared/aip_core`: 8, `modules/m4_genai_rag`: 10,
-`modules/m1_data_engineering/tests/test_kpi.py`: 1,
-`modules/m2_signal_intelligence`'s non-duckdb-dependent tests: 5).
-
-**5 test files could not be collected on this machine** —
-`m1/tests/test_cmapss.py`, `m2/tests/test_features.py`,
+**Tests on native Windows**: 24 passed, 5 test files could not be
+collected — `m1/tests/test_cmapss.py`, `m2/tests/test_features.py`,
 `m2/tests/test_models.py`, `m5/tests/test_agents.py`,
-`m6/tests/test_serve.py` — all for the identical, confirmed reason: this
-machine's Windows "Application Control" policy blocks the compiled native
-extensions in **`duckdb`** and **`ortools`** from loading at all
-(`ImportError: DLL load failed ... An Application Control policy has
-blocked this file`). Confirmed this is an OS security policy, not a code
-defect: every other compiled-extension dependency (`numpy`, `scipy`,
-`pandas`, `pyarrow`, `scikit-learn`, `mlflow`, `qdrant_client`) imports
-fine. `duckdb` is used directly by `m1` and by `m5`'s `tools.py`
-(`query_signals`); `ortools` is used by `m5`'s `scheduler.py`. Per the
-program's own honesty rule ("never fake a green check"), this is recorded
-as genuinely unverified on this machine, not assumed passing. Resolving it
-is the user's call (a Windows Security / Smart App Control setting);
-re-running `uv run pytest` afterward is a one-line follow-up, not a
-re-architecture.
+`m6/tests/test_serve.py` — for the identical reason: this machine's
+Windows **Smart App Control** policy (confirmed precisely via the
+`Microsoft-Windows-CodeIntegrity/Operational` event log — events 3033/3077,
+"did not meet the Enterprise signing level requirements") blocks the
+compiled native extensions in **`duckdb`** and **`ortools`** from loading
+at all. Confirmed this is an OS security policy, not a code defect: every
+other compiled-extension dependency (`numpy`, `scipy`, `pandas`, `pyarrow`,
+`scikit-learn`, `mlflow`, `qdrant_client`) imports fine.
+
+**Resolved (2026-11-30) without disabling Smart App Control.** Smart App
+Control has no per-file exception mechanism (it's all-or-nothing, and
+turning it off is a one-way door without a Windows reinstall) — the user
+explicitly chose not to weaken the machine's security posture for this.
+Instead: `duckdb` and `ortools` are a Windows-kernel-level problem, so the
+fix is to run them somewhere that kernel-level policy doesn't reach — WSL2
+(already installed on this machine, Ubuntu 26.04). Set up a second venv
+**on WSL's native filesystem** (`/root/venvs/aip_wsl_venv`, fast for the
+many small package files — editable installs point back at the single
+canonical source tree on the Windows drive via `/mnt/o/...`, so there is
+no code duplication, no second copy to drift). Confirmed both packages
+import cleanly there. **Running the previously-blocked tests this way
+surfaced one real, pre-existing bug** — `m1`'s `cmapss.py` parser failed
+with `polars.exceptions.SchemaError: provided new_columns does not match
+number of columns in file (26 != 27 in file)`. NASA's C-MAPSS files end
+every line with a trailing space, producing one extra empty field; the
+code already had a comment anticipating this, but the installed `polars`
+version requires `extra_columns="ignore"` explicitly rather than tolerating
+the mismatch implicitly. One-line fix, applied. **Full suite after the
+fix, run inside WSL2: 60 passed, 0 failed, 0 errors** — genuinely green,
+not assumed. See `CLAUDE.md`'s "Resolving the duckdb/ortools block" section
+for the exact reproducible setup. This was never verified on the ASUS
+laptop — Smart App Control's state is per-machine, so don't assume it's
+configured the same way there without checking.
 
 **Not yet executed on real data**: no notebook has been run end-to-end in
 this fresh checkout (nothing in `data/raw/` yet). `NUMBERS.md` is

@@ -125,22 +125,53 @@ plugin is the correct fix, not a workaround.
 
 ---
 
-## Known environment blocker — read before assuming tests are green
+## Resolving the duckdb/ortools block (Windows Smart App Control)
 
-As of 2026-11-30, **`duckdb` and `ortools`'s compiled native extensions are
-blocked from loading on the desktop machine** by a Windows "Application
-Control" policy (`ImportError: DLL load failed ... An Application Control
-policy has blocked this file`). This is confirmed to be an OS security
-setting, not a code defect — every other compiled dependency (`numpy`,
-`scipy`, `pandas`, `pyarrow`, `scikit-learn`, `mlflow`, `qdrant_client`)
-imports fine on the same machine. This blocks real test execution for
-`modules/m1_data_engineering`, `modules/m5_agentic_orchestration`, and
-`modules/m6_mlops_deployment` (which imports from `m5`) until resolved —
-resolving it means adjusting Windows Security / Smart App Control, which is
-the repo owner's call, not something to work around in code. See `plan.md`
-§7 for the exact test tally this produced. If you're picking this up fresh
-and `pytest` fails the same way, don't try to patch around it — check
-whether this is still the live state first.
+On a machine with **Smart App Control** on (check:
+`Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy"
+-Name "VerifiedAndReputablePolicyState"` — `1` means on/enforced),
+`duckdb` and `ortools`'s compiled extensions fail to load with
+`ImportError: DLL load failed ... An Application Control policy has
+blocked this file`. Confirmed via the `Microsoft-Windows-CodeIntegrity/
+Operational` event log (IDs 3033/3077) to be Smart App Control rejecting
+unsigned native extensions — not a code defect, and not fixable per-file
+(Smart App Control has no allowlist mechanism; turning it off entirely is
+a one-way door requiring a Windows reinstall to undo). **Decision: don't
+disable it.** Instead, run the affected tests inside WSL2, where this
+Windows kernel-level policy doesn't apply at all:
+
+```powershell
+wsl -d Ubuntu                                    # one-time: already installed
+```
+```bash
+# inside WSL, one-time setup
+curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uv python install 3.11
+~/.local/bin/uv venv --python 3.11 ~/venvs/aip_wsl_venv
+source ~/venvs/aip_wsl_venv/bin/activate
+cd /mnt/o/my_workspace/projects/asset-intelligence-platform
+uv pip install -e shared/aip_core -e modules/m1_data_engineering \
+  -e modules/m2_signal_intelligence -e modules/m4_genai_rag \
+  -e modules/m5_agentic_orchestration -e modules/m6_mlops_deployment
+uv pip install --group dev
+```
+
+The venv lives on WSL's own native filesystem (fast for the many small
+package files); the editable installs point back at the single canonical
+source tree on the Windows drive via `/mnt/o/...` — there is no second
+copy of the code, no drift risk, just a second place to run it from. Once
+set up, re-run:
+
+```bash
+source ~/venvs/aip_wsl_venv/bin/activate
+cd /mnt/o/my_workspace/projects/asset-intelligence-platform
+python3 -m pytest -p no:langsmith_plugin
+```
+
+Full suite as of 2026-11-30: **60 passed, 0 failed, 0 errors** on this
+path. This was never checked on the ASUS laptop — Smart App Control's
+enforcement state is per-machine, so verify it there before assuming the
+same split applies.
 
 ---
 

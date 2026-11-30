@@ -38,15 +38,15 @@ rewrite happens (owned by the repo author, not an agent task — see
 corpus demonstrates that the retrieval pipeline works, not that the
 underlying guidance is publication-quality.
 
-## Environment-specific test gap (this machine)
+## Environment-specific test path (this machine) — resolved, not a gap
 
-As of 2026-11-30, `duckdb` and `ortools` cannot be imported on the primary
-desktop development machine — a Windows Application Control policy blocks
-their compiled native extensions from loading. This blocks real test
-execution for `m1_data_engineering`, `m5_agentic_orchestration`, and
-`m6_mlops_deployment` (which depends on `m5`) on this specific machine.
-Confirmed to be an OS policy, not a code defect — every other compiled
-dependency in the stack imports fine. See `plan.md` §7 and `CLAUDE.md`'s
-"Known environment blocker" section. This is a per-machine limitation, not
-a platform limitation — it may not reproduce on the ASUS laptop or after
-the policy is adjusted.
+`duckdb` and `ortools` cannot be imported under native Windows Python on
+the primary desktop machine — Smart App Control blocks their compiled
+native extensions from loading (confirmed via the CodeIntegrity event log,
+not a code defect). Rather than disable that security feature, the fix is
+to run those tests inside WSL2, where the policy doesn't apply — see
+`CLAUDE.md`'s "Resolving the duckdb/ortools block" section for the exact
+setup. Full suite there: 60 passed, 0 failed, 0 errors (2026-11-30). This
+is a per-machine quirk, not a platform limitation, and not unverified
+anymore — just run via WSL2 on this machine, natively on others if Smart
+App Control isn't enforcing there.

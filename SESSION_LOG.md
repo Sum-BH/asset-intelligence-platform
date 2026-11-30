@@ -72,6 +72,25 @@ sequence.
   ran the pre-commit hook against the full tree (passed clean). Wrote
   `plan.md`, `CLAUDE.md`, the real `README.md`, `NUMBERS.md`,
   `docs/DATA.md`, `docs/LIMITATIONS.md`, `docs/research/*`, this file.
-- **Next**: stage everything, show the full file list and a draft commit
-  message, stop for approval — nothing commits or pushes without that,
-  matching Stage 1/2's precedent.
+- Committed (`22df580`) and pushed. AIP's Stage 3 rebuild is live on
+  GitHub.
+- **duckdb/ortools resolution.** Diagnosed precisely (not guessed): Smart
+  App Control, confirmed On/Enforced via registry, confirmed as the exact
+  cause via the `Microsoft-Windows-CodeIntegrity/Operational` event log
+  (events 3033/3077 naming `_duckdb.cp311-win_amd64.pyd` and
+  `uuid_utils/_uuid_utils.pyd` specifically). User chose not to disable a
+  security feature for this. Checked for Docker (not installed) and WSL2
+  (already installed, Ubuntu 26.04, just needed starting) — used WSL2.
+  Installed `uv` there, a matching Python 3.11, created a venv on WSL's
+  native filesystem, installed all 6 workspace members as editable
+  installs pointing at the same source tree via `/mnt/o/...` (no code
+  duplication). Both packages import cleanly inside WSL2. Running the
+  previously-blocked tests there surfaced one real, pre-existing bug in
+  `m1/cmapss.py` (a `polars` schema mismatch from NASA's trailing-space
+  line format, never caught before because this code had never actually
+  been executed) — fixed with one line (`extra_columns="ignore"`). Full
+  suite afterward: 60 passed, 0 failed, 0 errors. Updated `plan.md` §7,
+  `CLAUDE.md`, and `docs/LIMITATIONS.md` with the exact diagnosis and the
+  reproducible WSL2 setup.
+- **Next**: stage and commit this fix + doc updates, show the file list,
+  stop for approval as always.
