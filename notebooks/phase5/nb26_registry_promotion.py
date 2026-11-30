@@ -75,7 +75,17 @@ def promote(candidate: dict, stage: str, reason: str | None = None, actor: str =
 
 # %%
 LEDGER.unlink(missing_ok=True)
-best, worst = cands[0], cands[-1]
+best = cands[0]
+# A synthetic, not real, worse candidate -- cands[-1] used to be a real,
+# valid-but-regressed run, but this experiment has since accumulated a
+# real cnn1d run (NB04) that only logs RMSE, no nasa_score. That candidate
+# correctly hits the *missing-metric* refusal branch, not the *regression*
+# one this exercise means to test -- two different, both-valid gate
+# behaviors. Decoupling this specific check from whatever real MLflow
+# history happens to be present, the same way the "better" candidate
+# below is already synthetic rather than picked from real runs.
+worst = {**best, "run_id": "cand0000", "model_family": "synthetic-regressed",
+          "nasa_score": round(best["nasa_score"] * 1.5, 1), "rmse": best["rmse"] * 1.2}
 
 e1 = promote(best, "Staging")
 assert e1["decision"] == "promoted"

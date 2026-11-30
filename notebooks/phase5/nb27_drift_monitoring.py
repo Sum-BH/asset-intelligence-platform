@@ -34,7 +34,15 @@ def psi(ref: np.ndarray, cur: np.ndarray, bins: int = 10) -> float:
 # ## 2. Reference from real Phase-1 features
 
 # %%
-FD = next((DATA / "processed").glob("features_*_train.parquet")).stem.split("_")[1]
+# Only NB02 writes feature_meta_{FD}.json (per-FD); scripts/run_phase1_pipeline.py
+# doesn't. An unsorted glob().stem pick could land on an FD whose parquet
+# exists but whose meta file doesn't (crash, not just "wrong FD" -- found
+# by actually tracing this before it happened to crash on this machine).
+# Sort for determinism and prefer whichever FD actually has its meta file.
+_fd_candidates = sorted(
+    f.stem.split("_")[1] for f in (DATA / "processed").glob("features_*_train.parquet"))
+FD = next((fd for fd in _fd_candidates
+           if (DATA / f"processed/feature_meta_{fd}.json").exists()), _fd_candidates[0])
 train = pl.read_parquet(DATA / f"processed/features_{FD}_train.parquet")
 meta = json.loads((DATA / f"processed/feature_meta_{FD}.json").read_text())
 FEATS = meta["features"][:8]

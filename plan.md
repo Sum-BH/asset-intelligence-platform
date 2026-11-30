@@ -564,3 +564,88 @@ for real**: 2 alarms → 2 drafts → 2 approved (human-gated) → 2 scheduled,
 prescribe→schedule→act loop, actually executed end to end, not assumed.
 
 Full suite after all fixes: **60 passed, 0 failed**.
+
+## §15 — Phase5 (MLOps + deploy) run for real: NB25-28 (2026-11-30)
+
+Ran all four phase5 notebooks for real, via WSL2.
+
+**NB25 (API layer)**: all 7 routes exercised through FastAPI's `TestClient`
+against real artifacts — auth (401 without key, 403 without approver on
+approval), schema equality against `SignalResult`/`KnowledgeResult`,
+real workorder approval, real CP-SAT scheduling via the API. Passed
+clean, no fixes needed.
+
+**NB26 (registry promotion)** hit a real issue, legitimate but not a
+gate-logic bug: the exercise picks `cands[0]`/`cands[-1]` (best/worst by
+NASA score) from real accumulated MLflow history as stand-ins for a
+"good" and "regressed" candidate. That history now includes NB04's real
+`cnn1d` run, which only logs RMSE (§12) — no `nasa_score` at all. Sorted
+to the bottom by the `None`-pushed-last sort key, it became `cands[-1]`,
+and `promote()` correctly refused it for the right reason ("candidate
+missing nasa_score") — but the *test* asserted the *regression* refusal
+reason specifically, which this candidate doesn't hit (missing-metric and
+regression are two different, both-valid refusal paths). Not a defect in
+the promotion gate itself. Fixed by using a synthetic worse candidate for
+this specific check, symmetric to the notebook's own pre-existing
+synthetic "better" candidate a few lines down — decouples the regression-
+path test from whatever real MLflow history happens to be present, same
+spirit as the `ghost-asset-999999` fix elsewhere. Full exercise after the
+fix: 5 ledger events, 2 refusals (regression + missing-reason), 3
+promotions (first-ever, Production-with-reason, improvement) — all
+behaving as documented.
+
+**NB27 (drift monitoring)**: real results, no fixes needed to the
+detection logic — 0/10 stationary batches false-alarmed, 8/8 monitored
+features correctly alerted on injected drift, the RUL-prediction-collapse
+KS test fired correctly, detection latency 1 window of ramping drift,
+9 alerts persisted to the real DuckDB `alerts` table. **Did** fix a
+latent crash risk found by tracing the code, not by triggering it: like
+NB03/NB12 (§13), this notebook picks its FD subset via an unsorted
+`glob(...).stem` pick — but unlike those, it then reads
+`feature_meta_{FD}.json`, which **only exists for FD001** (only NB02
+ever wrote one; the standalone script never does). Had the glob picked
+FD002/3/4 first, this would have crashed with `FileNotFoundError`, not
+just silently evaluated a different subset. It happened to pick FD001
+both times run, so this was never actually triggered — fixed anyway,
+by sorting the candidates and preferring whichever FD actually has its
+meta file, before it got lucky a third time.
+
+**NB28 (deploy + quickstart)** — two findings, one deliberately deferred,
+one fixed outright:
+1. **NUMBERS.md regeneration — deferred by explicit user decision,
+   not silently skipped.** This notebook's design fully overwrites
+   `NUMBERS.md` every run with a narrower schema than the one actually in
+   use (flagged since §9). Asked the user directly rather than deciding
+   unilaterally whether to (a) let it overwrite, (b) upgrade the
+   generator to the fuller schema first, or (c) skip the destructive cell
+   for now and keep the hand-maintained file authoritative. Chose (c).
+   Implemented as a durable `REGENERATE_NUMBERS = False` guard in the
+   notebook's own source (not a one-off skip at execution time), with a
+   comment explaining exactly what's deferred and what "done" looks like,
+   so a future `make nb-exec PHASE=phase5` doesn't silently regress this
+   again. The generator still runs and collects rows (verified: 7 rows
+   from real artifacts, same count NUMBERS.md's hand-maintained version
+   independently reflects) — only the destructive write is gated off.
+2. **The regenerated `Dockerfile.api` reverted two real, deliberate Stage
+   3 fixes** — found by actually running this cell and diffing its output
+   against the committed file, not suspected in advance. NB28's embedded
+   template dropped `--system` from the `uv pip install` line and changed
+   `CMD` back to `["uv", "run", "uvicorn", ...]` from the corrected
+   `["uvicorn", ...]`. Both matter together: with no venv in the
+   container, `uv pip install` needs `--system` to target the container's
+   system interpreter instead of looking for one; once installed
+   `--system`, running via `uv run` would try to resolve/sync a project
+   venv that deliberately doesn't exist here, reintroducing the uv-sync-
+   ish behavior this whole install step exists to avoid. This was a real
+   regression risk, not a documentation-vs-reality mismatch like (1) —
+   fixed by correcting NB28's own embedded template (with an inline
+   comment recording why, so it can't silently regress a third time),
+   then re-running to confirm the regenerated file now matches the
+   already-correct one exactly (`git diff HEAD` empty).
+   `docker-compose.full.yml` regenerated byte-identical to what was
+   already committed — no issue there despite being dynamically rebuilt
+   every run, not templated.
+
+Full suite after all fixes: **60 passed, 0 failed**. This completes a
+real, for-real execution of every one of AIP's 22 notebooks across all
+five phases in this checkout.

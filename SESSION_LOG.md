@@ -305,3 +305,33 @@ sequence.
 - **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md plus the
   nb20/nb23/m5-pyproject/uv.lock fixes, show the file list, stop for
   approval as always.
+- Committed (`46a0081`) and pushed.
+- **Phase5 (MLOps + deploy) run for real: NB25-28 — completes a full
+  real execution of all 22 notebooks across all five phases.** NB25's
+  API layer ran clean, all 7 routes verified against real artifacts.
+  NB26's promotion gate hit a legitimate (not a gate-logic bug) issue:
+  its "worst candidate" pick from real accumulated MLflow history landed
+  on NB04's real cnn1d run, which only logs RMSE (no nasa_score) — that
+  correctly triggered the gate's missing-metric refusal, not the
+  regression refusal the test specifically asserted. Fixed with a
+  synthetic worse candidate, symmetric to the notebook's own existing
+  synthetic "better" candidate. NB27's drift detection logic needed no
+  fixes (0/10 false positives, 8/8 features caught on injected drift) —
+  but found and fixed a latent crash risk via code tracing, not
+  triggering it: its FD-selection glob could in principle pick a subset
+  whose `feature_meta_*.json` doesn't exist (only NB02 ever writes one,
+  only for FD001), which would crash, not just mis-select. NB28 surfaced
+  two distinct findings: asked the user directly (rather than deciding
+  alone) how to handle its known destructive NUMBERS.md-overwrite
+  behavior, and implemented the answer — skip it — as a durable
+  `REGENERATE_NUMBERS = False` guard in the notebook's own source, not a
+  one-off skip. Separately, and unprompted, found that its regenerated
+  `Dockerfile.api` had silently reverted two real Stage 3 fixes
+  (`--system` on the uv install, direct `uvicorn` in `CMD` instead of
+  `uv run`) — a real regression, fixed by correcting NB28's own embedded
+  template and re-running to confirm the output now matches the already-
+  correct committed file exactly. Full detail in `plan.md` §15. Full
+  suite after all fixes: 60 passed, 0 failed.
+- **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md plus the
+  nb26/nb27/nb28/QUICKSTART.md changes, show the file list, stop for
+  approval as always.

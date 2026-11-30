@@ -46,6 +46,14 @@ print("compose.full:", sorted(parsed["services"]))
 
 # Dependency install here matches the program's hard rule: uv pip install -e per
 # workspace member, never `uv sync` (see Makefile's `setup:` target for the same fix).
+# --system: the container has no activated venv, so uv must install into the
+# system interpreter directly, not look for (or silently create) a .venv.
+# CMD runs uvicorn directly, not via `uv run` -- with packages installed
+# --system, `uv run` would try to resolve/sync a project venv that was
+# deliberately never created here, re-introducing the uv-sync-ish behavior
+# this install step exists to avoid. This template previously regenerated
+# a stale version missing both fixes (found 2026-11-30 by actually running
+# this notebook and diffing its output against the already-corrected file).
 (REPO / "deploy/docker/Dockerfile.api").write_text('''\
 FROM python:3.12-slim
 WORKDIR /app
@@ -53,7 +61,7 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml ./
 COPY shared ./shared
 COPY modules ./modules
-RUN uv pip install -e shared/aip_core \\
+RUN uv pip install --system -e shared/aip_core \\
     -e modules/m1_data_engineering \\
     -e modules/m2_signal_intelligence \\
     -e modules/m4_genai_rag \\
@@ -61,13 +69,29 @@ RUN uv pip install -e shared/aip_core \\
     -e modules/m6_mlops_deployment
 COPY . .
 EXPOSE 8000
-CMD ["uv", "run", "uvicorn", "aip_serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "aip_serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
 ''')
 
 # %% [markdown]
 # ## 2. NUMBERS.md — every measured figure, traced to its artifact
+#
+# **Guarded, not run by default (2026-11-30).** This cell fully overwrites
+# NUMBERS.md with a narrower schema (`Metric | Value | Source artifact`)
+# than the one actually in use, which also carries exact commits/devices/
+# commands, a per-FD breakdown, and hand-written honesty notes (e.g. the
+# retrieval hit@5=1.0 flag, the standing RAG-corpus-review reminder) that
+# this generator has no way to reproduce. Running it today would silently
+# destroy that content. Decided (user call, not assumed): keep the
+# hand-maintained file as the source of truth until NB28's generator is
+# deliberately upgraded to the fuller schema and taught to read the
+# standalone script's results too — see NUMBERS.md's own "Known
+# inconsistency" note and `plan.md` §13-15. Set REGENERATE_NUMBERS=True
+# only once that reconciliation has actually happened, not as a quick
+# workaround.
 
 # %%
+REGENERATE_NUMBERS = False
+
 def read(name):
     p = DATA / "processed" / name
     return json.loads(p.read_text()) if p.exists() else {}
@@ -117,9 +141,12 @@ md = ["# NUMBERS.md — measured platform figures", "",
       "so it can never silently go stale.", "",
       "| Metric | Value | Source artifact |", "|---|---|---|"]
 md += [f"| {a} | {b} | `{c}` |" for a, b, c in rows]
-(REPO / "NUMBERS.md").write_text("\n".join(md) + "\n")
-print(f"NUMBERS.md: {len(rows)} measured figures")
-assert len(rows) >= 5, "NUMBERS.md too sparse — run earlier phase notebooks first"
+print(f"NUMBERS.md generator collected {len(rows)} rows from real artifacts "
+      f"(write {'ENABLED' if REGENERATE_NUMBERS else 'skipped -- see note above'})")
+assert len(rows) >= 5, "generator too sparse — run earlier phase notebooks first"
+if REGENERATE_NUMBERS:
+    (REPO / "NUMBERS.md").write_text("\n".join(md) + "\n")
+    print(f"NUMBERS.md: {len(rows)} measured figures written")
 
 # %% [markdown]
 # ## 3. Quickstart — commands must actually exist
