@@ -1,0 +1,15 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml ./
+COPY shared ./shared
+COPY modules ./modules
+RUN uv pip install --system -e shared/aip_core \
+    -e modules/m1_data_engineering \
+    -e modules/m2_signal_intelligence \
+    -e modules/m4_genai_rag \
+    -e modules/m5_agentic_orchestration \
+    -e modules/m6_mlops_deployment
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "aip_serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
