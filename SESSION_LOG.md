@@ -249,3 +249,30 @@ sequence.
   re-run: 60 passed, 0 failed.
 - **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md, show the
   file list, stop for approval as always.
+- Committed (`afb0844`) and pushed.
+- **Phase2 (GenAI + RAG) run for real: NB07-12.** All six notebooks ran
+  clean on the first try via WSL2 — no code fixes needed, unlike phase1.
+  NB07 validated all 18 corpus docs against schema (first automated
+  confirmation the earlier RAG-corpus-deepening work is actually valid,
+  not just plausible-looking). NB08/NB10 both correctly self-detected no
+  local Ollama and fell back to their documented sandbox embedding/
+  generation backends. NB09's hybrid retrieval hit@5 came back exactly
+  1.0 — flagged per `NUMBERS.md`'s own stated rule rather than reported
+  as a clean win: the 40-question eval set only tests the original 12 of
+  18 corpus docs (zero coverage of the 6 docs added during deepening),
+  and 18 total documents leaves little room for a real distractor.
+  NB11's faithfulness figure (mean 0.98) hit the second of `plan.md` §6's
+  four named RAG-corpus-review trigger points — checked against §6
+  before recording it; decision was to record it but labelled clearly as
+  a sandbox-only metric (the composer copies sentences straight from the
+  cited chunk, so high lexical overlap is guaranteed by construction),
+  so §6's actual blocking rule (no m4 paper/public claim before the
+  user's own corpus review) isn't triggered by this specific number.
+  NB12's comparison harness confirmed cnn1d's 16.82 RMSE is genuinely
+  the best measured figure so far, and that the real models meaningfully
+  beat trivial naive/linear baselines; foundation models (Chronos,
+  TimesFM, Moirai) self-skipped as designed. Full detail, including a
+  harmless-but-worth-knowing filesystem-glob-ordering note on NB12, in
+  `plan.md` §13. Full suite: 60 passed, 0 failed, no repo code changed.
+- **Next**: stage and commit NUMBERS.md/plan.md/SESSION_LOG.md, show the
+  file list, stop for approval as always.

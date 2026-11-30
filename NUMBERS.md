@@ -24,6 +24,15 @@ NB28 for real will still overwrite the rows below with its own narrower
 format unless it's updated to also read this script's output, or the
 schema is standardized — not yet done. See `plan.md`.
 
+**RAG-corpus review reminder (trigger hit, 2026-11-30)**: the faithfulness
+row below is the second of `plan.md` §6's four named trigger points
+("any faithfulness/grounding figure for m4 is recorded in `NUMBERS.md`").
+This figure is a sandbox metric, not a real one (see the row itself and
+`plan.md` §13), so it does not yet force the corpus review — but the
+*next* faithfulness figure that comes from a real LLM generation path
+(once Ollama is running) will be a real one, and must not be recorded
+here without first checking `plan.md` §6.
+
 | Metric | Value | Dataset | Provenance | Command | Commit | Device |
 |---|---|---|---|---|---|---|
 | RUL RMSE (best baseline) | gradient_boosting, RMSE=17.59 cycles, NASA score=882.0 (random_forest: RMSE=18.66, NASA=1181.7) | C-MAPSS FD001, RUL cap=125 | public-real | `python3 scripts/run_phase1_pipeline.py --dataset real --fd FD001` (via WSL2, see CLAUDE.md) | ad35f51 | CPU, WSL2 Ubuntu on desktop |
@@ -32,3 +41,6 @@ schema is standardized — not yet done. See `plan.md`.
 | RUL RMSE (best baseline) | gradient_boosting, RMSE=19.02 cycles, NASA score=2616.0 (random_forest: RMSE=19.64, NASA=3351.8) | C-MAPSS FD004, RUL cap=125 | public-real | `python3 scripts/run_phase1_pipeline.py --dataset real --fd FD004` (via WSL2, see CLAUDE.md) | 5db92a3 | CPU, WSL2 Ubuntu on desktop |
 | RUL RMSE (best baseline, notebook pipeline) | gradient_boosting, RMSE=17.58 cycles, NASA score=879.6 | C-MAPSS FD001, RUL cap=125 | public-real | `notebooks/phase1/nb01_ingest_eda.py` → `nb02_features.py` → `nb03_baselines_mlflow.py` (jupytext --execute, via WSL2) | 04d37eb | CPU, WSL2 Ubuntu on desktop |
 | RUL RMSE (1D-CNN) | cnn1d, RMSE=16.82 cycles — beats both sklearn baselines (gradient_boosting 17.58, random_forest's FD001 figure 18.66) on this subset. NASA score not computed by this notebook (RMSE only). | C-MAPSS FD001, RUL cap=125, 30-cycle sliding window | public-real | `notebooks/phase1/nb04_cnn_rul.py` (jupytext --execute, via WSL2, torch 2.5.1+cu121, 30 epochs) | cab36c8 | GPU, RTX 4060 Ti via WSL2 CUDA passthrough |
+| RAG retrieval (hybrid, BM25+dense RRF) | hit@5=1.0, MRR=0.871 (dense-only: hit@5=0.95, MRR=0.796). **hit@5=1.0 flagged per this file's own rule (line 6-8): treated as a trivially easy eval set, not a clean win** — see `plan.md` §13 for why (18-doc corpus, eval set covers only the original 12 of 18 docs, zero held-out difficulty). | `data/corpus/` (18 self-authored docs, 40-question eval set) | public-real-for-retrieval-mechanics, not evidence of production-grade retrieval quality | `notebooks/phase2/nb07_corpus_build.py` → `nb08_embed_index.py` → `nb09_retrieval_eval.py` (jupytext --execute, via WSL2, sandbox/hashing-768 embedding backend — no local Ollama running) | afb0844 | CPU, WSL2 Ubuntu on desktop |
+| RAG report faithfulness (lexical-grounding sandbox metric) | mean=0.98 (1 report scored). **Not a faithfulness measurement in the sense a reader would assume** — see `plan.md` §13: the sandbox path is a deterministic template composer that copies sentences directly from the cited chunk, so high lexical overlap is guaranteed by construction, not evidence the generation step is faithful. The real test (RAGAS + a local LLM) has never run — no Ollama server on this machine yet. | `data/corpus/` (18 docs, DRAFT review status — see below) | synthetic-by-construction, not a real faithfulness measurement | `notebooks/phase2/nb10_report_generator.py` → `nb11_faithfulness_eval.py` (jupytext --execute, via WSL2, sandbox/composer generator) | afb0844 | CPU, WSL2 Ubuntu on desktop |
+| RUL comparison harness (foundation-model spike) | phase1/cnn1d 16.82 (best); phase1/gradient_boosting 17.58; phase1/random_forest 18.58/NASA 1115.4; naive-constant-62.5 41.82/NASA 5569.7; linear-drift-extrapolation 54.64/NASA 399542.8 (sanity check: trivial baselines score far worse, as expected). Foundation models (Chronos/TimesFM/Moirai) self-skipped — none installed. | C-MAPSS FD001, same features/labels as NB03 | public-real (baselines); not-yet-run (foundation models) | `notebooks/phase2/nb12_spike_ts_foundation.py` (jupytext --execute, via WSL2) | afb0844 | CPU, WSL2 Ubuntu on desktop |

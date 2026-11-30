@@ -390,3 +390,100 @@ notebook itself never produced.
 Full suite re-run after the torch install: **60 passed, 0 failed** — the
 install touched no repo code, so this mainly confirms the new, much
 larger WSL venv didn't introduce any import-order or dependency conflict.
+
+## §13 — Phase2 (GenAI + RAG) run for real: NB07-12 (2026-11-30)
+
+Ran all six phase2 notebooks for real, via WSL2, no code fixes needed
+(unlike phase1's §11 — these ran clean first try). All packages
+(`qdrant_client`, `rank_bm25`, `pyyaml`) were already installed.
+
+**NB07 (corpus build)**: validated all 18 `data/corpus/*.md` docs against
+the frontmatter schema — 15 authored, 3 standard summaries, all flagged
+DRAFT as expected. This is the first automated confirmation that the RAG
+corpus deepening work (committed `ad35f51`, earlier this session) is
+actually schema-valid, not just plausible-looking prose.
+
+**NB08 (embed + index)**: no local Ollama running, so it correctly fell
+back to its documented `sandbox/hashing-768` deterministic embedding
+backend (self-labeled in its own output, not a silent degradation). 18
+chunks from 18 docs (each doc fits in one ~650-token chunk, no splitting
+needed) indexed into a local-file Qdrant collection.
+
+**NB09 (hybrid retrieval eval)**: hybrid (BM25 + dense, RRF-fused)
+hit@5=1.0, MRR=0.871; dense-only hit@5=0.95, MRR=0.796. **The hit@5=1.0
+is flagged, not celebrated** — `NUMBERS.md`'s own stated rule (its header)
+treats an exact 1.0 as "suspected leakage or a trivially easy eval set
+until proven otherwise." Two concrete reasons it's the latter here, found
+by reading the eval set itself: (1) the 40-question eval set tests only
+the original 12 of 18 corpus docs — none of the 6 docs added during this
+session's corpus deepening (`heur-vib-0013/0014`, `heur-oil-0015`,
+`heur-mcsa-0016`, `heur-gear-0017`, `std-iso17359-0018`) have any eval
+questions, so a third of the corpus has zero retrieval coverage; (2) at
+only 18 total documents, there's little room for a genuine distractor to
+beat the right answer within the top 5 — hit@5=1.0 on an 18-doc corpus is
+a much weaker claim than hit@5=1.0 would be on a corpus of hundreds.
+Neither of these is a code bug; both are eval-set-design gaps worth
+closing before this metric is trusted for anything beyond "the retrieval
+plumbing works." Not fixed in this pass (would mean writing ~20 new eval
+questions and deciding how much corpus-size growth is realistic to test
+against) — flagged here as the next real strengthening this specific
+workstream needs, distinct from the corpus-content review in §6.
+
+**NB10 (report generator)**: no local Ollama running, so it fell back to
+the documented `sandbox/composer` deterministic template generator.
+100% citation coverage — expected by construction (the template always
+appends a `[chunk_id]` to every generated sentence), not evidence of LLM
+instruction-following, since no LLM ran.
+
+**NB11 (faithfulness eval)**: mean lexical-grounding score 0.98 on the
+one report NB10 produced. **This is the second of `plan.md` §6's four
+named trigger points** (any faithfulness/grounding figure for m4 recorded
+in `NUMBERS.md`) — checked against §6 before recording it, per that
+section's own standing instruction. Decision: record it, but labelled
+unambiguously as a sandbox metric, not a real one — the notebook's own
+docstring already calls this "sandbox metric: lexical grounding... 
+workstation upgrade: RAGAS faithfulness with local LLM," and the
+mechanism (the sandbox composer literally copies a sentence from the
+cited chunk into the report) makes near-total lexical overlap with that
+same chunk a certainty, not a finding. §6's actual blocking rule — no m4
+faithfulness claim in a paper/public write-up before the user's own
+corpus review — is untouched by this, because this number was never a
+candidate for such a claim in the first place. The *real* version of this
+test (RAGAS + a local LLM actually generating free text) has never run on
+this machine; that first real run, if its figure clears whatever bar gets
+set, *would* be the kind of figure §6 is actually guarding against.
+
+**NB12 (foundation-model comparison spike)**: the harness pulled every
+Phase 1 MLflow run under experiment `aip/m2/rul-cmapss` and built a
+comparison table: `phase1/cnn1d` 16.82 (best, matches §12 exactly —
+consistency check passed), `phase1/gradient_boosting` 17.58,
+`phase1/random_forest` 18.58/NASA 1115.4 (a different real run than the
+18.66/NASA 1181.7 recorded in §9 for FD001 — both are genuine measurements
+of the same model family on the same subset from two different pipeline
+executions, not a contradiction; `mlflow.search_runs` returns whichever
+run `RESULTS.setdefault()` saw first, so which specific run lands in this
+table depends on MLflow's result ordering, not a deliberate choice — not
+fixed, since both figures are honestly each pipeline's own measured
+result and neither claims to be canonical), `naive-constant-62.5`
+41.82/NASA 5569.7, `linear-drift-extrapolation` 54.64/NASA 399542.8 — a
+useful sanity check that the real models meaningfully beat trivial
+baselines, and that the NASA score's asymmetric exponential penalty can
+blow up dramatically on a genuinely bad predictor (the linear
+extrapolator's NASA score is nearly 500x any real model's). Foundation
+models (Chronos, TimesFM, Moirai) all self-skipped as designed — none of
+those packages are installed, and the notebook prints the exact
+`pip install` command for each rather than failing silently.
+
+**Also noted, not a bug**: `nb12`'s `next((DATA / "processed").glob(...))`
+pattern (same as NB03/NB04) picks whichever `features_{FD}_*.parquet` the
+filesystem glob happens to return first — with FD001/FD002/FD003/FD004
+feature files from this session's various runs all coexisting in
+`data/processed/`, which FD set a given notebook run actually evaluates
+against is filesystem-order-dependent, not deterministic. It happened to
+be FD001 both times it mattered (NB03's re-run, NB12). Harmless today
+since every subset's feature files share the same schema, but worth
+knowing before trusting "which FD did this notebook just run on" without
+checking the printed output.
+
+Full suite after NB07-12 (no code changes were needed): **60 passed, 0
+failed**.
