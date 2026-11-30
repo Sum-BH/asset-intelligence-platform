@@ -57,13 +57,20 @@ license is disputed between its UCI listing (CC BY 4.0) and the original
 author's own upload (CC BY-NC-SA). Do not re-add it without resolving that
 conflict at the primary source first.
 
-## Known discrepancy, unresolved
+## Known discrepancy, resolved
 
-`aip_core.config.DATASETS`'s `cmapss` entry's download URL currently points
-at `data.nasa.gov/download/nk8v-ckry/...`, which may be NASA's separate
-"C-MAPSS simulator tool" page (itself currently marked "unavailable pending
-a review" as of the primary-source check) rather than the actual
-run-to-failure dataset page identified above (`ff5v-kuh6`). Not corrected
-here since it wasn't re-verified against the live NASA site in this
-session — flagged so `make data`/`aip_data.download` isn't trusted blindly
-until checked.
+`aip_core.config.DATASETS`'s `cmapss` entry's download URL previously
+pointed at `data.nasa.gov/download/nk8v-ckry/...`. Re-verified on
+2026-11-30: `nk8v-ckry` is the **PHM 2008 Challenge** record (a related but
+distinct competition dataset, licensed "US government works"), not the
+run-to-failure dataset this program actually uses. The old
+`data.nasa.gov/download/<id>/application%2Fzip` URL pattern itself is also
+gone entirely (404s for both dataset identifiers now) — NASA's current
+portal serves each dataset's one zip resource via a stable
+`data.nasa.gov/docs/legacy/<file>.zip` link that 302-redirects to a
+short-lived presigned S3 URL. Fixed `cmapss` to
+`https://data.nasa.gov/docs/legacy/CMAPSSData.zip` and `ims_bearings` to
+`https://data.nasa.gov/docs/legacy/IMS.zip` (same pattern, confirmed on its
+own dataset page). Both verified via live fetch (HTTP 302 to S3, not a
+guess); confirmed by an actual successful download in this checkout when
+`make data` is run — see `plan.md` §9.

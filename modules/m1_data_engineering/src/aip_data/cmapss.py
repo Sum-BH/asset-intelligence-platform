@@ -59,9 +59,12 @@ def add_rul_labels(df: pl.DataFrame, cap: int = 125) -> pl.DataFrame:
 
 def attach_test_rul(df: pl.DataFrame, rul_path: str | Path, cap: int = 125) -> pl.DataFrame:
     """For test sets: RUL_*.txt gives remaining life AFTER each unit's last row."""
-    final_rul = pl.read_csv(rul_path, has_header=False, new_columns=["final_rul"]).with_row_index(
-        "idx"
-    )
+    # Same NASA trailing-space quirk as the train/test files, here on a
+    # single-column file: the parser can't cast "112 " straight to Int32
+    # (schema_overrides doesn't trim), so read as text and strip first.
+    final_rul = pl.read_csv(rul_path, has_header=False, new_columns=["final_rul"]).with_columns(
+        pl.col("final_rul").cast(pl.Utf8).str.strip_chars().cast(pl.Int32)
+    ).with_row_index("idx")
     final_rul = final_rul.with_columns((pl.col("idx") + 1).cast(pl.Int32).alias("unit_id"))
     df = df.join(final_rul.select("unit_id", "final_rul"), on="unit_id", how="left")
     return df.with_columns(

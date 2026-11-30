@@ -113,5 +113,48 @@ sequence.
   passes (10/10), pre-commit hook passes clean. Updated `plan.md` §6 and
   `.agent-notes/aip_aee_sie_program.md` with the standing reminder to
   surface this to the user at the right trigger points later.
-- **Next**: stage and commit the corpus expansion + doc updates, show the
+- Committed (`ad35f51`) and pushed.
+- **First real-data execution.** User directed exercising AIP on real data
+  next (per W1/standing rule 1 — nothing claimed until actually measured).
+  Verified the flagged `cmapss` download-URL discrepancy (plan.md §8) via
+  live web fetch before trusting it: found the URL was wrong twice over —
+  `nk8v-ckry` is NASA's unrelated PHM 2008 Challenge record, and the whole
+  `data.nasa.gov/download/<id>/...` path format is gone regardless of
+  identifier. Fixed both `cmapss` and `ims_bearings` to the current
+  `data.nasa.gov/docs/legacy/<file>.zip` pattern (confirmed via live fetch,
+  not guessed). Ran `make data`'s underlying command for real: C-MAPSS
+  (12.4 MB) and IMS bearings (1061.9 MB) both downloaded and extracted
+  successfully into `data/raw/` (IMS ships as three `.rar` archives per
+  test rig — not yet consumed by any code, not a blocker).
+  Discovered `scripts/smoke_test.py` and `scripts/run_phase1_pipeline.py`
+  were referenced by the `Makefile` but never actually ported during
+  Stage 3 — a real miss. Ported both verbatim (vocab-clean, matched
+  current module APIs already). Running them for real surfaced two more
+  genuine, pre-existing bugs neither caught by the unit test suite (which
+  only exercises small hand-built frames, not the actual NASA files):
+  `smoke_test.py`'s DuckDB check used a now-incompatible `.fetchone()` call
+  on the installed duckdb 2.0.1 (fixed to `.fetchall()[0][0]`), and
+  `cmapss.attach_test_rul` failed to parse `RUL_FD001.txt` as numeric
+  because of the same NASA trailing-space quirk already known for the
+  train/test files, just in a different file (fixed with an explicit
+  `.str.strip_chars().cast(pl.Int32)`). Re-ran the full suite after both
+  fixes inside WSL2: 60 passed, 0 failed — unchanged, since both bugs were
+  only reachable via real files, not the synthetic test fixtures.
+  Ran `scripts/run_phase1_pipeline.py --dataset real --fd FD001` for real
+  and got AIP's first actual measured result: gradient_boosting (best)
+  RMSE=17.59 cycles, NASA score=882.0; random_forest RMSE=18.66, NASA
+  score=1181.7; RUL cap=125; 12 of 21 sensors selected as informative.
+  MLflow and Ollama both fell back to their documented local/dry-run paths
+  as designed (neither running on this machine) — not a defect. Recorded
+  this in `NUMBERS.md`, and flagged (not yet fixed) a real inconsistency
+  discovered in the process: `NUMBERS.md`'s header says it's regenerated
+  by NB28, but NB28's generator writes a narrower table schema than the
+  one actually in the file and has no path for a script-produced figure —
+  running NB28 for real would silently overwrite this row. Also corrected
+  a stale `docs/LIMITATIONS.md` paragraph that still said the RAG corpus
+  was "12 docs, owned by the repo author" (pre-dating the deepening to 18
+  assistant-drafted docs earlier this session). Full detail: `plan.md` §8–9.
+- **Next**: stage and commit all of the above (config.py URL fixes,
+  cmapss.py RUL-parsing fix, smoke_test.py fetchone fix, the two newly
+  ported scripts, NUMBERS.md/LIMITATIONS.md/plan.md updates), show the
   file list, stop for approval as always.

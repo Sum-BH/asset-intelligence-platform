@@ -70,7 +70,7 @@ DATASETS: dict[str, DatasetSpec] = {
     "cmapss": DatasetSpec(
         key="cmapss",
         name="NASA C-MAPSS Turbofan Degradation",
-        url="https://data.nasa.gov/download/nk8v-ckry/application%2Fzip",
+        url="https://data.nasa.gov/docs/legacy/CMAPSSData.zip",
         archive_name="CMAPSSData.zip",
         phase=1,
         notes="Primary Phase 1 dataset: RUL forecasting. If the NASA URL moves, "
@@ -80,7 +80,7 @@ DATASETS: dict[str, DatasetSpec] = {
     "ims_bearings": DatasetSpec(
         key="ims_bearings",
         name="NASA IMS Bearing Run-to-Failure",
-        url="https://data.nasa.gov/download/brfb-gzcv/application%2Fzip",
+        url="https://data.nasa.gov/docs/legacy/IMS.zip",
         archive_name="IMS.zip",
         phase=1,
         notes="Vibration run-to-failure; used for envelope/FFT feature demos.",
