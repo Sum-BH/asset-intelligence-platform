@@ -366,9 +366,13 @@ sequence.
   instability. Full suite after every fix: 60 passed, 0 failed.
   `NUMBERS.md` regenerated for real and spot-checked for internal
   consistency.
-- **Next**: stage and commit the reconciliation work (provenance.py,
-  nb04/nb12/nb28/pipeline script changes, NUMBERS.md), show the file
-  list, stop for approval — then move to SIE's Phase 1
-  (`01_instrument_health`), per the user's explicit direction and
-  stated recommendation (conceptual continuity with AIP's existing
-  signal-processing work; AEE's survival-analysis domain has none).
+- Committed (`e34dbc5`) and pushed.
+- **Note (2026-12-05): the "move to SIE's Phase 1" pointer above is now
+  stale.** Work continued in SIE as planned and went further than this
+  entry anticipated — SIE's own `SESSION_LOG.md` records all five of its
+  phases (`01_instrument_health` through `05_reporting`) implemented and
+  run for real on real TEP data, committed through `b21162e`. SIE's
+  series is complete. AIP's own last real-data state remains exactly as
+  recorded above (`e34dbc5`); nothing in this repo changed in the
+  interim. The next unstarted work across all three repos is AEE's
+  `01_reliability_baseline` — see AEE's `plan.md` §6 and `CLAUDE.md`.
