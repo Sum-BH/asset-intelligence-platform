@@ -1,7 +1,9 @@
 # %% [markdown]
 # # NB09 — Hybrid Retrieval + Evaluation (R15, R16)
 # retrieve(query, k, filters) contract: dense (Qdrant) + BM25, fused by reciprocal-rank
-# fusion. Eval set ≥40 Q/A; gate hit@5 ≥ 0.8 on hybrid. Conversion target: `aip_rag/retrieve.py`.
+# fusion. Eval set ≥58 Q/A (all 18 corpus docs covered, not just the original 12 --
+# see plan.md's eval-set-design gap note); gate hit@5 ≥ 0.8 on hybrid.
+# Conversion target: `aip_rag/retrieve.py`.
 
 # %%
 import json
@@ -71,7 +73,7 @@ def retrieve(query: str, k: int = 5, filters: dict | None = None):
     return out
 
 # %% [markdown]
-# ## Eval set (40 Q/A) + metrics — gate: hybrid hit@5 ≥ 0.8
+# ## Eval set (58 Q/A, all 18 corpus docs) + metrics — gate: hybrid hit@5 ≥ 0.8
 
 # %%
 EVAL = [
@@ -115,8 +117,32 @@ EVAL = [
  ("ISO 4406 three number code particle sizes", "std-iso4406-0012"),
  ("cleanliness target servo hydraulic system", "std-iso4406-0012"),
  ("one code rise particle count doubling", "std-iso4406-0012"),
+ # Added to close the eval-set-design gap plan.md flagged after NB09's first
+ # real run (2026-11-30): these 6 docs had zero eval coverage. Several are
+ # deliberate deepenings of an existing doc (BPFI/BSF/FTF vs. BPFO, looseness/
+ # resonance vs. imbalance/misalignment, etc.) -- a harder, more realistic
+ # retrieval test than the original 40, which rarely had a close topical
+ # neighbor to be confused with.
+ ("BPFI sidebands load zone modulation", "heur-vib-0013"),
+ ("ball defect shows at 2x BSF why", "heur-vib-0013"),
+ ("cage fault FTF hard to detect erratic modulation", "heur-vib-0013"),
+ ("phase wandering 30 degrees looseness diagnosis", "heur-vib-0014"),
+ ("resonance bump test phase shift 180 degrees", "heur-vib-0014"),
+ ("why balancing doesn't fix a vibration problem", "heur-vib-0014"),
+ ("wear metal trend accelerating vs leveled off", "heur-oil-0015"),
+ ("PQ particle quotient index rising", "heur-oil-0015"),
+ ("iron copper chromium wear metal identity which component", "heur-oil-0015"),
+ ("broken rotor bar sideband formula slip dependent", "heur-mcsa-0016"),
+ ("static vs dynamic eccentricity current spectrum", "heur-mcsa-0016"),
+ ("unbalanced supply voltage false rotor bar signature", "heur-mcsa-0016"),
+ ("gear fault stage 3 spalling onset trending interval", "heur-gear-0017"),
+ ("sideband to GMF ratio progression stages", "heur-gear-0017"),
+ ("sudden gear tooth fracture vs gradual wear signature", "heur-gear-0017"),
+ ("criticality based asset monitoring prioritization", "std-iso17359-0018"),
+ ("matching monitoring technique to failure mode", "std-iso17359-0018"),
+ ("condition monitoring program alarm response review", "std-iso17359-0018"),
 ]
-assert len(EVAL) >= 40
+assert len(EVAL) >= 58
 
 def metrics(fn, k=5):
     hits, rr = 0, 0.0
