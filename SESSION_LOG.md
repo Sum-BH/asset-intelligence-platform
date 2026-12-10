@@ -376,3 +376,18 @@ sequence.
   recorded above (`e34dbc5`); nothing in this repo changed in the
   interim. The next unstarted work across all three repos is AEE's
   `01_reliability_baseline` — see AEE's `plan.md` §6 and `CLAUDE.md`.
+- **Note (2026-12-10): the pointer above is now stale too.** AEE went on to complete
+  its entire 5-phase series (`01_reliability_baseline` through `05_agent_reporting`,
+  committed through `22c1403`) plus a follow-up real-LLM integration for its agent
+  phase — see AEE's own `plan.md` §7-§12 and `NUMBERS.md` for the full real-data
+  record. **All three repos in this series (AIP, SIE, AEE) have now completed their
+  full charter-defined phase sequences.** AIP's own last real-data state remains
+  exactly as recorded above (`e34dbc5`); nothing in this repo changed in the interim.
+  The one remaining open item across the whole series is AIP's own RAG corpus review
+  (see `plan.md` §6 — deferred by the user until all three projects were built; that
+  condition is now met). This session worked primarily from
+  `c:\vscode_hywork\dsml_projects` on a machine named `sumedh_laptop` — the user is
+  switching to continue on their Desktop machine next; the shared venv
+  (`aip_aee_sie_venv/`, gitignored) and any local LLM setup (Ollama, AEE's local `.env`)
+  are machine-local and will need to be rebuilt there, not pulled via git — see AEE's
+  `CLAUDE.md` Environment section for what that needs.
