@@ -90,6 +90,7 @@ never `uv sync`** — `uv sync` would prune the other two repos' installed
 packages from the shared environment every time it ran.
 
 ```powershell
+uv venv aip_aee_sie_venv                      # ONE-TIME: creates the venv -- skip if it already exists
 .\start.ps1                                   # activates the shared venv
 uv pip install -e shared/aip_core
 uv pip install -e modules/m1_data_engineering

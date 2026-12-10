@@ -386,8 +386,13 @@ sequence.
   The one remaining open item across the whole series is AIP's own RAG corpus review
   (see `plan.md` §6 — deferred by the user until all three projects were built; that
   condition is now met). This session worked primarily from
-  `c:\vscode_hywork\dsml_projects` on a machine named `sumedh_laptop` — the user is
-  switching to continue on their Desktop machine next; the shared venv
-  (`aip_aee_sie_venv/`, gitignored) and any local LLM setup (Ollama, AEE's local `.env`)
-  are machine-local and will need to be rebuilt there, not pulled via git — see AEE's
+  `c:\vscode_hywork\dsml_projects` on a machine named `sumedh_laptop` — a separate clone
+  location, not the one `CLAUDE.md`'s WSL2 section documents. **Confirmed directly with
+  the user, not assumed**: the Desktop machine's repos live at the originally-documented
+  `O:\my_workspace\projects\...` (matching this file's own Stage 0/1 archive paths from
+  2026-11-30 and `CLAUDE.md`'s WSL2 `cd /mnt/o/my_workspace/projects/...` line exactly)
+  — that section needs no path fix for Desktop's sake; this laptop was simply the odd
+  one out with its own separate location. The shared venv (`aip_aee_sie_venv/`,
+  gitignored) and any local LLM setup (Ollama, AEE's local `.env`) are machine-local
+  either way and will need to be rebuilt on Desktop, not pulled via git — see AEE's
   `CLAUDE.md` Environment section for what that needs.
