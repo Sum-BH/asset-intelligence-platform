@@ -5,7 +5,7 @@ source_type: authored
 tags: [vibration, alignment, balancing]
 author: Sumedh Bhalerao
 date: 2026-07-15
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 High 1x running-speed amplitude (imbalance) vs high 2x with axial components (misalignment).

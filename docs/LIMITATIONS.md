@@ -32,19 +32,19 @@ dataset currently fills the gap it was informally used for (KPI dashboard
 seeding). This is an acceptable gap, not something to backfill with an
 unverified substitute.
 
-## RAG corpus still in draft
+## RAG corpus review — resolved (2026-12-12)
 
-All 18 knowledge-base documents in `data/corpus/` carry a
-`review_status: DRAFT` header. The content is assistant-drafted technical
-writing (industry-standard condition-monitoring knowledge), not yet
-rewritten in the repo author's own voice or verified against their own
-field experience — the author's review of this content is deliberately
-deferred, not removed; see `plan.md` §6 for the exact standing instruction
-and its trigger points. Until that review happens, any faithfulness/
-grounding metric measured against this corpus demonstrates that the
-retrieval pipeline works, not that the underlying guidance is
-publication-quality — no such metric may enter a paper claim or public
-write-up before then.
+All 18 knowledge-base documents in `data/corpus/` carried a
+`review_status: DRAFT` header until the repo author reviewed each one directly, one at a
+time, in order, and approved every one as-is — see `plan.md` §6 for the full resolution.
+Each now carries `review_status: REVIEWED - approved as-is by Sumedh Bhalerao,
+2026-12-12`, confirmed via a real `nb07_corpus_build.py` re-run (0 of 18 flagged DRAFT).
+The content was industry-standard condition-monitoring knowledge to begin with; this
+review confirmed it against the author's own field experience and voice, including the
+paraphrasing-distance question on the three standard-summary documents. Any
+faithfulness/grounding metric measured against this corpus may now be cited in a paper
+claim or public write-up, since the review this limitation existed to gate on has
+actually happened.
 
 ## Environment-specific test path (this machine) — resolved, not a gap
 

@@ -5,7 +5,7 @@ source_type: authored
 tags: [sensors, vibration, data-quality]
 author: Sumedh Bhalerao
 date: 2026-07-15
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Suspicious spectra: flat noise, missing high frequencies, or ski-slope low-frequency rise.

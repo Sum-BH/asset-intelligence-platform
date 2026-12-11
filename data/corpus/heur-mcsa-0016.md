@@ -5,7 +5,7 @@ source_type: authored
 tags: [motors, mcsa, electrical]
 author: Sumedh Bhalerao
 date: 2026-11-30
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Sidebands around line frequency at specific slip-dependent offsets, distinct from the generic "pole-pass sideband" signature in the basic motor-current heuristic.

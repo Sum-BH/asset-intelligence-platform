@@ -95,6 +95,23 @@ LinkedIn post or public write-up references the knowledge base's quality.
 Whoever (or whatever session) reaches any of those points should check
 this section first.
 
+**Resolved (2026-12-12)**: the user's own standing condition ("build all three projects
+first, then circle back") was met once AEE's and SIE's full phase sequences completed,
+plus AIP's own RAG eval-set coverage gap (closed 2026-12-10, see `NUMBERS.md`). The user
+then reviewed all 18 corpus docs directly, one at a time, in order, and approved every
+one as-is — none needed a rewrite. Each doc's `review_status` is now
+`REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12`, confirmed via a real re-run
+of `nb07_corpus_build.py` (0 of 18 docs still flagged DRAFT). This includes the two
+standard-summary documents the user's own domain knowledge was specifically needed for
+(`std-iso10816-0011`, `std-iso4406-0012`) plus the third added later
+(`std-iso17359-0018`) — the paraphrasing-distance concern is resolved the same way as
+the content accuracy concern, by the user's own direct review, not assumed clear.
+
+**The original blocking rule is lifted as of this review**, not before: m4's
+retrieval/report-generation quality and the knowledge base's own content can now be
+referenced in a paper, publication, or LinkedIn post, since the user has actually done
+the review pass this section existed to gate on.
+
 ## §7 — Install and test state (2026-11-30)
 
 All 6 workspace members install cleanly via `uv pip install -e` (never

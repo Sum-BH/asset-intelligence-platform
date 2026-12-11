@@ -5,7 +5,7 @@ source_type: authored
 tags: [bearings, vibration, envelope]
 author: Sumedh Bhalerao
 date: 2026-11-30
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Envelope-spectrum peaks at BPFI (inner race), BSF (ball/roller spin frequency), or FTF (cage/fundamental train frequency) rather than BPFO - or no clean discrete peaks at all despite other evidence of a developing bearing fault.

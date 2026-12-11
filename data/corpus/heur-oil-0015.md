@@ -5,7 +5,7 @@ source_type: authored
 tags: [lubrication, oil-analysis, wear-particles]
 author: Sumedh Bhalerao
 date: 2026-11-30
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Rising wear-metal concentrations (iron, copper, chromium, etc.) in a periodic oil sample, or a rising PQ (particle quotient) index, without necessarily any vibration or temperature symptom yet.

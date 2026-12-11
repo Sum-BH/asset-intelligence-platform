@@ -5,7 +5,7 @@ source_type: authored
 tags: [gearboxes, vibration, spectrum]
 author: Sumedh Bhalerao
 date: 2026-11-30
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 A gear-mesh sideband family (see `heur-gear-0005`) that is confirmed present and growing - the question is no longer "is there a gear fault" but "how far along is it, and how fast."

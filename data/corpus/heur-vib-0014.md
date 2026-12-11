@@ -5,7 +5,7 @@ source_type: authored
 tags: [vibration, looseness, resonance]
 author: Sumedh Bhalerao
 date: 2026-11-30
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Multiple harmonics (1x through 5x or higher) present simultaneously, often with amplitude and phase that are not stable from one measurement to the next - or a single frequency unexpectedly dominating the spectrum far more than imbalance/misalignment alone would explain.

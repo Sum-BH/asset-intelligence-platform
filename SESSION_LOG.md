@@ -396,3 +396,14 @@ sequence.
   gitignored) and any local LLM setup (Ollama, AEE's local `.env`) are machine-local
   either way and will need to be rebuilt on Desktop, not pulled via git — see AEE's
   `CLAUDE.md` Environment section for what that needs.
+- **RAG corpus review, resolved (2026-12-12).** Per the user's own standing condition
+  ("build all three projects first, then circle back"), now met: AEE and SIE both
+  complete, AIP's own RAG eval-set coverage gap closed (2026-12-10). The user reviewed
+  all 18 `data/corpus/` documents directly, one at a time, in the order presented, and
+  approved every one as-is — none needed a rewrite, including the three standard
+  summaries the user's own field knowledge was specifically needed to clear on
+  paraphrasing distance. Flipped each doc's `review_status` accordingly and re-ran
+  `nb07_corpus_build.py` for real to confirm 0 of 18 still flagged DRAFT. Updated
+  `plan.md` §6 and `docs/LIMITATIONS.md` to record the resolution and lift the standing
+  "no public claim about m4 quality" block this review existed to gate. This was the
+  last open item across the entire three-repo program.

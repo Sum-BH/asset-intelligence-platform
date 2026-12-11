@@ -5,7 +5,7 @@ source_type: authored
 tags: [lubrication, bearings, temperature]
 author: Sumedh Bhalerao
 date: 2026-07-15
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Slow temperature creep (1-3 degC/week) with rising high-frequency acoustic emission; friction-band energy up while discrete fault frequencies stay flat.

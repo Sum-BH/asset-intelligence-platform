@@ -5,7 +5,7 @@ source_type: authored
 tags: [thermal, electrical, inspection]
 author: Sumedh Bhalerao
 date: 2026-07-15
-review_status: DRAFT - starter content generated for structure; REWRITE in your own words and experience before publishing
+review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12
 ---
 ## Symptom
 Localized hotspots on connections, phase imbalance visible as one conductor warmer than siblings.
