@@ -1,7 +1,8 @@
 # Reproducing this repo's results
 
-There are no measured results yet (`NUMBERS.md` is intentionally empty).
-When there are, reproduce them with:
+Every measured result in this repo is listed in `NUMBERS.md` (15 rows as of
+2026-12-13), each with the command, commit hash and device that produced it.
+Reproduce them with:
 
 ```bash
 git clone <this repo>

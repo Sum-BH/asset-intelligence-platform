@@ -77,7 +77,34 @@ make demo                     # the end-to-end loop demo
 
 ## Status
 
-Rebuilding. No figure has been measured on real data in this repo yet —
-`NUMBERS.md` is intentionally empty. See `plan.md` for the full, honest
-decision log, including one known environment issue currently blocking
-part of the test suite on the primary development machine.
+**Complete.** Every planned phase is implemented and has been run on real public
+data — phases 1, 2, 4 and 5 (phase 3's vision module was cut by design, see
+[ADR-004](docs/adr/004-vision-module-removal.md)). That is 22 notebooks, 60 passing
+tests, and 15 measured figures in [NUMBERS.md](NUMBERS.md), each carrying the exact
+command, commit hash and device that produced it.
+
+Headline measured results, on real C-MAPSS data unless noted:
+
+- best RUL baseline `gradient_boosting` at **RMSE 17.58 cycles** on FD001 via the
+  notebook pipeline; the standalone script gives 17.59 on FD001 and 17.14 on FD003
+- the 1D-CNN at **RMSE 18.00** — which **does not** beat that baseline. This is a
+  corrected result: an earlier unseeded run appeared to win, and the claim was
+  withdrawn once a fixed seed showed it was one lucky draw
+- hybrid RAG retrieval (BM25 + dense RRF) at **hit@5 = 0.983** over an 18-document
+  self-authored corpus, after the original eval set's perfect 1.0 was flagged as
+  suspiciously easy by this repo's own stated rule — and then proven so
+- the end-to-end loop closing 2 alarms into 2 scheduled work orders in **2.0s**, over
+  real DuckDB cycles, the real corpus and a real CP-SAT solve
+- the CP-SAT scheduler proving optimality for **50 work orders across 6 technicians in
+  10.01s** — labelled `synthetic` in `NUMBERS.md`, because the scheduling problem itself
+  is constructed: it proves the solver scales, not that the schedule is good
+
+Read [plan.md](plan.md) for the full decision log. It deliberately records negative
+results, withdrawn claims and open questions next to the successes — that record is
+the point, not a disclaimer attached to it. Known limitations are stated separately
+in [docs/LIMITATIONS.md](docs/LIMITATIONS.md); every RUL figure above is one subset
+of one public dataset and is not a general accuracy claim.
+
+The Windows environment issue that previously blocked part of the test suite is
+resolved, not outstanding: the affected compiled extensions run under WSL2, where
+the full suite passes. See [CLAUDE.md](CLAUDE.md) for the exact setup.

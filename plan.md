@@ -940,3 +940,69 @@ No `NUMBERS.md` figure was re-measured — one was corrected to match §16.
 **Open question for the repo owner, not decided here:** should NB28 learn to preserve
 the superseded 12-doc row, or should `NUMBERS.md` stop being machine-regenerated now
 that it holds hand-curated history? Either is defensible; both are design calls.
+
+---
+
+## §21 — README status sections were badly stale and actively understated the work (2026-12-13)
+
+Asked how to present these projects, I checked what a visitor actually reads first and
+found that **two of the three repos' README status sections told a reader the work did
+not exist.** This repo's said *"Rebuilding. No figure has been measured on real data in
+this repo yet — `NUMBERS.md` is intentionally empty."* There are 15 measured rows.
+`docs/research/REPRODUCE.md` opened with the same claim. Both are now corrected: the
+status section states what was actually built and measured (22 notebooks, 60 passing
+tests, 15 figures), with the headline results and their caveats attached.
+
+Three accuracy problems were caught in my own replacement text before it was committed,
+all by checking `NUMBERS.md`'s own columns rather than trusting a recollection:
+
+1. I first attributed **RMSE 17.14 on FD003** to the notebook pipeline. It comes from the
+   standalone script; the notebook pipeline's figure is 17.58 on FD001. Corrected to name
+   both paths separately.
+2. I listed the **CP-SAT 50-work-order scale check under a "real C-MAPSS data" heading**.
+   Its provenance column says `synthetic` — the scheduling problem is constructed. It now
+   says so explicitly, and notes it proves the solver scales, not that the schedule is
+   good. This is exactly the provenance error standing rule 1 exists to prevent, and it
+   was mine, in the file a reader sees first.
+3. A test count was nearly stated from the first progress line of `pytest -q` output,
+   which **wraps** — AEE's read 72 on line one and 76 across both. The counts in all
+   three READMEs are from the full output.
+
+The 1D-CNN bullet deliberately states that the CNN **does not** beat the baseline and
+that an earlier claim was withdrawn, rather than quietly omitting it. A status section
+that only lists wins would misrepresent what this repo is for.
+
+---
+
+## §22 — `NUMBERS.md` is no longer machine-regenerated (2026-12-13)
+
+Decided by the repo owner, closing the open question §20 left: **NB28 no longer writes
+`NUMBERS.md`.** The regeneration model was correct when the file was a pure projection of
+artifacts on disk. It stopped being correct once the file accumulated curated history a
+generator cannot reconstruct — most clearly the superseded 12-doc RAG retrieval row kept
+beside the expanded 18-doc one, which together record a real before/after (§17).
+
+**The trap is no longer hypothetical; running the new code measures it.** The generator
+reaches **14** figures from real artifacts. `NUMBERS.md` holds **15** rows. A single run
+of the old code on this machine, today, with every artifact present, would have written
+14 rows over 15 and silently destroyed the superseded row. §20 reasoned this out from the
+code; this run demonstrates it.
+
+**What replaced it.** The notebook still reads every artifact, still builds the same rows,
+still applies this file's own exact-`1.0` rule — and then reports instead of writing. On
+this run it printed: 13 of 14 already recorded; one not found; and one exact-`1.0` metric
+(`Agent eval harness`) to re-confirm is still captioned as suspect. The one "not found" is
+the RAG retrieval row, and it reads that way **because** `NUMBERS.md`'s copy is
+hand-captioned — exactly the benign false positive the function's own docstring predicts.
+That failure direction was chosen deliberately: a false "not recorded" suggests a row to a
+human, and can never remove one.
+
+There is deliberately **no flag to re-enable writing**. The original failure mode was a
+`REGENERATE_NUMBERS = True` default sitting next to code that could delete curated rows,
+one edit away from doing it again. §20's byte-identical header check is now moot too: the
+header template is gone from the notebook, so the header exists in one place instead of
+two that had to be kept in step by hand.
+
+**Verified:** NB28 executed end-to-end (exit 0) and `NUMBERS.md`'s md5 was **unchanged by
+the run** — checked before and after, not inferred from reading the code. No write path to
+the file remains anywhere in the notebook. Full suite 60 passed, ruff clean, hook clean.

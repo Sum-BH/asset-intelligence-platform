@@ -1,10 +1,12 @@
 # %% [markdown]
 # # NB28 — One-Command Deploy + 15-Minute Quickstart (R37, R38)
-# Generates the full-stack compose file (all profiles), the API Dockerfile, the
-# quickstart doc, and NUMBERS.md — the consolidated measured figures that the business
-# case must trace to. Verified: compose YAML parses with every expected service, the
-# quickstart's asserted commands all exist in the Makefile, NUMBERS.md is populated
-# from real artifacts. Target: `aip_serve/deploy.py` + deploy/.
+# Generates the full-stack compose file (all profiles), the API Dockerfile and the
+# quickstart doc, and **reports** on NUMBERS.md — the consolidated measured figures that
+# the business case must trace to. It no longer writes NUMBERS.md: that file is
+# hand-maintained (see section 2 below). Verified: compose YAML parses with every
+# expected service, the quickstart's asserted commands all exist in the Makefile, and
+# every figure this notebook can reach is reconciled against NUMBERS.md rather than
+# overwritten into it. Target: `aip_serve/deploy.py` + deploy/.
 
 # %%
 import json
@@ -73,30 +75,30 @@ CMD ["uvicorn", "aip_serve.api:app", "--host", "0.0.0.0", "--port", "8000"]
 ''')
 
 # %% [markdown]
-# ## 2. NUMBERS.md — every measured figure, traced to its artifact
+# ## 2. NUMBERS.md — reconciliation report (this notebook no longer writes it)
 #
-# **Schema reconciled 2026-11-30** (`plan.md` §16, done at the user's explicit
-# instruction, not assumed). This generator now: (a) uses the fuller schema
-# (`Metric | Value | Dataset | Provenance | Command | Commit | Device`) that
-# was previously only maintained by hand, (b) reads the standalone script's
-# per-FD results too (`scripts/run_phase1_pipeline.py` now self-stamps a
-# `pipeline_best_{FD}.json`, added in the same pass), and (c) auto-flags
-# suspicious metrics -- an exact `1.0` (this file's own stated rule, below)
-# and sandbox-only generators -- programmatically instead of relying on a
-# human to notice and caption them by hand every time this re-runs.
-# `REGENERATE_NUMBERS` is `True` again now that the schema actually matches;
-# this was `False` for one pass specifically because it didn't.
+# **`NUMBERS.md` is hand-maintained as of 2026-12-13** (`plan.md` §22, decided by
+# the repo owner). This notebook used to regenerate the whole file from whatever
+# artifacts happened to be on disk. That was removed because the file had come to
+# hold curated history a generator cannot reconstruct -- most clearly the
+# superseded 12-doc RAG retrieval row kept beside the expanded 18-doc one, which
+# together record a real before/after (`plan.md` §17). Any run on a machine missing
+# some artifacts would silently delete rows, and the header existed in two places
+# that had to be kept byte-identical by hand (`plan.md` §20).
+#
+# What it does instead: it still reads every artifact, still builds the same rows,
+# still auto-flags an exact `1.0` per `NUMBERS.md`'s own stated rule -- and then
+# **reports**, printing which measurements are already recorded, which are new or
+# changed, and the exact markdown row to paste for anything missing. Nothing is
+# written. A figure enters `NUMBERS.md` because a human put it there.
 
 # %%
 import subprocess
 
-# WARNING: this generator REWRITES NUMBERS.md wholesale from the artifacts
-# present at run time. NUMBERS.md currently also holds manually-retained rows
-# that this generator does not emit -- notably the superseded 12-doc RAG
-# retrieval row kept beside the expanded 18-doc one (plan.md §17), which
-# records a real before/after. A regeneration on a machine missing some
-# artifacts will silently drop rows. Check `git diff NUMBERS.md` after running.
-REGENERATE_NUMBERS = True
+# This notebook does NOT write NUMBERS.md -- see section 2 above and plan.md §22.
+# There is deliberately no flag to turn writing back on: the failure mode was a
+# default-True switch sitting next to code that could delete curated rows.
+# To change a figure, edit NUMBERS.md by hand and record why in plan.md.
 CPU_DEVICE = "CPU, WSL2 Ubuntu on desktop"
 
 
@@ -106,10 +108,10 @@ def read(name):
 
 
 def gen_commit() -> str:
-    """Commit this NUMBERS.md snapshot is current as of -- a per-row commit
-    would need every upstream notebook to self-stamp one (most don't); this
-    whole-table regeneration model matches this notebook's own re-emit-every-
-    run design better than per-measurement precision would."""
+    """Commit the figures in this report are current as of. A per-row commit
+    would need every upstream notebook to self-stamp one (most don't), so this
+    is a whole-report stamp: good enough to paste into a new NUMBERS.md row,
+    and the row's own Command column names what actually produced it."""
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO,
                              capture_output=True, text=True, timeout=5, check=True)
@@ -270,33 +272,41 @@ if dr:
         "public-real (reference); synthetic (injected drift, by design)",
         "nb27_drift_monitoring.py (jupytext --execute)", GEN_COMMIT, CPU_DEVICE))
 
-md = ["# NUMBERS.md — measured platform figures", "",
-      "No claim enters this file without the exact command, commit hash, and device",
-      "that produced it. Every row must be labeled by provenance: `synthetic` (proves",
-      "a code path, not accuracy) | `public-real` (measured on real public data) |",
-      "`not-yet-run`. A metric that comes out exactly `1.0` is treated as suspected",
-      "leakage or a trivially easy eval set until proven otherwise, and is reported as",
-      "such, not quietly accepted -- enforced programmatically by this generator where",
-      "it can be (see the RAG retrieval row), not just stated as a rule.", "",
-      "This file is regenerated by `notebooks/phase5/nb28_deploy_quickstart.py`, which",
-      "always re-emits this header before the table on every run — so it never",
-      "silently loses this rule even after a real execution appends rows.", "",
-      "**RAG-corpus review: complete (2026-12-12).** Several rows below (RAG",
-      "retrieval, RAG report faithfulness) are measured against a self-authored",
-      "corpus that began as assistant-drafted DRAFT content. All 18 documents were",
-      "reviewed and approved by the repo owner on 2026-12-12 (commit `d771e10`) and",
-      "now carry `review_status: REVIEWED`. The standing bar on using these rows in",
-      "a paper, publication or public write-up is therefore lifted — see AIP's",
-      "`plan.md` §6 for the original instruction and how it was resolved.",
-      "", "| Metric | Value | Dataset | Provenance | Command | Commit | Device |",
-      "|---|---|---|---|---|---|---|"]
-md += [f"| {a} | {b} | {c} | {d} | `{e}` | {f} | {g} |" for a, b, c, d, e, f, g in rows]
-print(f"NUMBERS.md generator collected {len(rows)} rows from real artifacts "
-      f"(write {'ENABLED' if REGENERATE_NUMBERS else 'skipped'})")
 assert len(rows) >= 5, "generator too sparse — run earlier phase notebooks first"
-if REGENERATE_NUMBERS:
-    (REPO / "NUMBERS.md").write_text("\n".join(md) + "\n")
-    print(f"NUMBERS.md: {len(rows)} measured figures written")
+
+# -- Reconcile against NUMBERS.md; never write it (plan.md §22) --
+NUMBERS = REPO / "NUMBERS.md"
+live = NUMBERS.read_text(encoding="utf-8") if NUMBERS.exists() else ""
+
+
+def recorded(value: str) -> bool:
+    """Is this measurement already in NUMBERS.md? Matched on a distinctive prefix
+    rather than the whole value, because rows are hand-captioned and re-wrapped
+    after they land. A false 'not recorded' only ever suggests a row to a human;
+    it can never remove one -- which is the whole point of reporting not writing."""
+    probe = value.split("**")[0].strip()[:60]
+    return bool(probe) and probe in live
+
+
+missing = [r for r in rows if not recorded(r[1])]
+print(f"NUMBERS.md reconciliation — {len(rows)} figures reachable from real artifacts")
+print("  NUMBERS.md is hand-maintained; this notebook never writes it (plan.md §22)")
+print(f"  already recorded: {len(rows) - len(missing)} of {len(rows)}")
+if missing:
+    print(f"\n  {len(missing)} figure(s) not found in NUMBERS.md — review, then paste "
+          f"by hand:\n")
+    for a, b, c, d, e, f, g in missing:
+        print(f"| {a} | {b} | {c} | {d} | `{e}` | {f} | {g} |")
+    print("\n  (a re-wrapped or re-captioned row can read as missing — check before "
+          "adding a duplicate)")
+else:
+    print("  nothing to add: every reachable figure is already recorded")
+
+ones = [a for a, b, *_ in rows if "=1.0" in b or "=1.0," in b]
+if ones:
+    print(f"\n  exact-1.0 metrics reachable ({len(ones)}): " + "; ".join(ones))
+    print("  NUMBERS.md's own rule requires each be reported as suspected leakage or a")
+    print("  trivially easy eval set — confirm that caption is still attached.")
 
 # %% [markdown]
 # ## 3. Quickstart — commands must actually exist
