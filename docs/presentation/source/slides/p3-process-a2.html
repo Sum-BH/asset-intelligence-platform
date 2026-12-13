@@ -1,0 +1,22 @@
+<section id="p3-process-a2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · WHAT REAL DATA BROKE</p>
+<h2>Two failures found by running it for real</h2>
+<div class="split">
+<div class="col">
+<div class="flag">
+<h3>Why two detectors failed</h3>
+<p>Drift and noise-increase raised false alarms on genuinely healthy channels, because real plant signals wander on their own — control loops adjust, conditions shift. A fixed comparison cannot tell that apart from a fault.</p>
+<p>Two alternative fixes were tried and neither worked: the wandering is in the process, not the method. Reported as a standing limitation rather than tuned away.</p>
+</div>
+</div>
+<div class="col">
+<div class="flag">
+<h3>A design that failed outright</h3>
+<p>The channel-counting method was first built using all five detectors. It did not work at all: a clean run and a single injected fault both scored four channels out of five, because the two unreliable detectors fired everywhere.</p>
+<p>Rebuilding it to count only the three trustworthy detectors produced the clean separation — at the documented cost that noisy-sensor faults are now invisible to it.</p>
+</div>
+</div>
+</div>
+<p class="footer">Both failures were found against real plant channels, not synthetic test signals · Sensor Integrity Engine</p>
+<aside>The second box is the better story: the first version of the central method was simply wrong, it was detected before anything was built on top of it, and the replacement carries an explicit, named cost rather than a silent one.</aside>
+</section>

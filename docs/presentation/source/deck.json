@@ -1,0 +1,131 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-11T19:17:23Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Predict, Price, Audit — Three-Project Portfolio",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "thesis",
+    "problem-world",
+    "problem-three",
+    "problem-gap",
+    "exec-what",
+    "exec-scale",
+    "exec-principle",
+    "p1-intro",
+    "p1-analogy",
+    "p1-data",
+    "p1-data2",
+    "p1-process-a",
+    "p1-process-a2",
+    "p1-process-b",
+    "p1-process-b2",
+    "p1-process-c",
+    "p1-process-c2",
+    "p1-results",
+    "p1-honest",
+    "p2-intro",
+    "p2-analogy",
+    "p2-analogy2",
+    "p2-data",
+    "p2-process-a",
+    "p2-process-a2",
+    "p2-process-b",
+    "p2-process-b2",
+    "p2-process-c",
+    "p2-process-c2",
+    "p2-results",
+    "p2-honest",
+    "p3-intro",
+    "p3-analogy",
+    "p3-data",
+    "p3-data2",
+    "p3-process-a",
+    "p3-process-a2",
+    "p3-process-b",
+    "p3-process-b2",
+    "p3-results",
+    "p3-finding",
+    "together-chain",
+    "together-chain2",
+    "together-contract",
+    "together-contract2",
+    "findings-top",
+    "findings-apply",
+    "example-turbine",
+    "example-sensor",
+    "example-sensor2",
+    "alt-pattern",
+    "alt-table",
+    "alt-worked-1",
+    "alt-worked-2",
+    "close"
+  ],
+  "sections": {
+    "s1": {
+      "description": "The argument these three systems make together.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "The problem: three different questions that each need their own answer.",
+      "start": "problem-world"
+    },
+    "s3": {
+      "description": "Executive summary of what was built and the principle behind it.",
+      "start": "exec-what"
+    },
+    "s4": {
+      "description": "Project 1, step by step: predicting which machine fails and when.",
+      "start": "p1-intro"
+    },
+    "s5": {
+      "description": "Project 2, step by step: pricing the maintenance decision under a fixed budget.",
+      "start": "p2-intro"
+    },
+    "s6": {
+      "description": "Project 3, step by step: auditing whether the sensors can be trusted at all.",
+      "start": "p3-intro"
+    },
+    "s7": {
+      "description": "How the three systems connect without depending on each other.",
+      "start": "together-chain"
+    },
+    "s8": {
+      "description": "The findings that transfer, and where to apply each one.",
+      "start": "findings-top"
+    },
+    "s9": {
+      "description": "Two worked examples using real measured results.",
+      "start": "example-turbine"
+    },
+    "s10": {
+      "description": "The same pattern applied outside industry, worked through in healthcare.",
+      "start": "alt-pattern"
+    }
+  },
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    }
+  },
+  "designSystems": []
+}

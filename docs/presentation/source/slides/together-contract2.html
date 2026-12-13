@@ -1,0 +1,26 @@
+<section id="together-contract2" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">THE THREE TOGETHER · THE TWO FILE CONTRACTS</p>
+<h2>What actually crosses the boundary</h2>
+<div class="split">
+<div class="col">
+<div class="panel">
+<p class="tagline">FILE ONE</p>
+<h3><span class="mono">risk export</span></h3>
+<p>Per-machine failure risk. Written by the prediction platform, optionally read by the economics engine as one input among several.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<p class="tagline">FILE TWO</p>
+<h3><span class="mono">decision lineage</span></h3>
+<p>Which signal, feature and document evidence a recommendation used. Read by the integrity engine to trace contamination to a decision.</p>
+</div>
+</div>
+</div>
+<div class="flag">
+<h3>The field that makes the whole thing honest</h3>
+<p>Each lineage record carries a field for sensor trust. The prediction platform sets it to the literal word <b class="mono">unaudited</b> — always, by rule, never computed. It is a system declining to assert something it has no way to know, and it is the precise hook the third system exists to fill.</p>
+</div>
+<p class="footer">Both file formats are frozen and versioned; either side can be rebuilt without touching the other</p>
+<aside>The "unaudited" field is the single most elegant detail in the architecture. Rather than silently assuming good inputs, the first system records in every decision it emits that the trustworthiness of its inputs is unknown to it.</aside>
+</section>

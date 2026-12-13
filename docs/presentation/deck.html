@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predict, Price, Audit — Three-Project Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ---- deck.css, verbatim from source/deck.css ---- */
+:root{
+  --ink:#101826;
+  --paper:#F7F6F2;
+  --amber:#E07A3F;
+  --teal:#2F7E7E;
+  --ink-soft:#4C5767;
+  --paper-soft:#AEBBC9;
+  --rule:#DCD8CE;
+  --rule-dark:#2B3547;
+  --card:#FFFEFA;
+  --card-dark:#19243A;
+}
+
+section{
+  box-sizing:border-box;
+  width:1920px;
+  height:1080px;
+  padding:128px;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',Arial,sans-serif;
+  display:flex;
+  flex-direction:column;
+}
+
+h1{font-family:'Space Grotesk',Verdana,sans-serif;font-size:120px;font-weight:600;line-height:1.04;letter-spacing:-2px;color:var(--ink);margin:0;}
+h2{font-family:'Space Grotesk',Verdana,sans-serif;font-size:68px;font-weight:600;line-height:1.12;letter-spacing:-1px;color:var(--ink);margin:0 0 36px 0;}
+h3{font-family:'Space Grotesk',Verdana,sans-serif;font-size:32px;font-weight:600;line-height:1.25;color:var(--ink);margin:0 0 16px 0;}
+p{font-size:28px;line-height:1.5;color:var(--ink-soft);margin:0 0 22px 0;}
+
+.eyebrow{font-size:24px;font-weight:600;letter-spacing:3px;color:var(--teal);margin:0 0 30px 0;}
+.lead{font-size:40px;line-height:1.4;color:var(--ink-soft);margin:0 0 28px 0;}
+.quote{font-family:'Space Grotesk',Verdana,sans-serif;font-size:50px;font-weight:500;line-height:1.28;color:var(--ink);margin:0 0 30px 0;}
+.small{font-size:24px;line-height:1.45;}
+.mono{font-family:'JetBrains Mono',Courier New,monospace;}
+.grow{flex:1;}
+
+.dark{background:var(--ink);color:var(--paper);}
+.dark h1,.dark h2,.dark h3,.dark .quote{color:var(--paper);}
+.dark p{color:var(--paper-soft);}
+.dark .lead{color:var(--paper-soft);}
+.dark .eyebrow{color:var(--amber);}
+
+.accent{background:var(--amber);color:var(--ink);}
+.accent h1,.accent h2,.accent h3,.accent .quote{color:#2A1708;}
+.accent p,.accent .lead{color:#402007;}
+.accent .eyebrow{color:#5E3110;}
+
+.rule{border:none;border-top:1px solid var(--rule);margin:0 0 38px 0;}
+.dark .rule{border-top:1px solid var(--rule-dark);}
+.accent .rule{border-top:1px solid #B35F2C;}
+
+.cards{display:flex;gap:30px;}
+.card{flex:1;box-sizing:border-box;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:38px;}
+.dark .card{background:var(--card-dark);border:1px solid var(--rule-dark);}
+.accent .card{background:#F2B183;border:1px solid #C06A30;}
+.card h3{margin:0 0 14px 0;}
+.card p{font-size:25px;line-height:1.45;margin:0;}
+.card .tagline{font-size:22px;font-weight:600;letter-spacing:2px;color:var(--teal);margin:0 0 14px 0;}
+.dark .card .tagline{color:var(--amber);}
+
+.panel{box-sizing:border-box;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:42px;}
+.dark .panel{background:var(--card-dark);border:1px solid var(--rule-dark);}
+.panel p{margin:0;}
+.panel p+p{margin-top:18px;}
+
+.statrow{display:flex;gap:36px;}
+.statcell{flex:1;}
+.stat{font-family:'Space Grotesk',Verdana,sans-serif;font-size:78px;font-weight:600;line-height:1;color:var(--teal);margin:0 0 12px 0;}
+.dark .stat{color:var(--amber);}
+.statlabel{font-size:24px;line-height:1.4;color:var(--ink-soft);margin:0;}
+.dark .statlabel{color:var(--paper-soft);}
+
+.split{display:flex;gap:56px;}
+.col{flex:1;}
+
+.steps{display:flex;flex-direction:column;}
+.step{display:flex;gap:26px;margin:0 0 24px 0;}
+.stepnum{font-family:'JetBrains Mono',Courier New,monospace;font-size:26px;font-weight:700;line-height:1.4;color:var(--teal);width:52px;margin:0;}
+.dark .stepnum{color:var(--amber);}
+.stepbody{flex:1;}
+.stepbody h3{font-size:30px;margin:0 0 8px 0;}
+.stepbody p{font-size:25px;line-height:1.45;margin:0;}
+
+table{width:100%;font-family:'Inter',Arial,sans-serif;font-size:24px;line-height:1.3;color:var(--ink);}
+th{text-align:left;font-weight:600;color:var(--ink);padding:9px 16px;}
+td{padding:9px 16px;color:var(--ink-soft);}
+.dark table{color:var(--paper);}
+.dark th{color:var(--paper);}
+.dark td{color:var(--paper-soft);}
+
+.pills{display:flex;gap:14px;}
+.pill{box-sizing:border-box;background:#E4EEEE;color:#1F5C5C;font-size:23px;font-weight:600;padding:9px 20px;border-radius:100px;margin:0;}
+.dark .pill{background:#243550;color:#9FD2D2;}
+
+.flag{box-sizing:border-box;background:#FBEDE2;border:1px solid #E6B68C;border-radius:10px;padding:34px 38px;}
+.flag h3{color:#8A4418;margin:0 0 10px 0;}
+.flag p{color:#6B3A18;font-size:26px;line-height:1.45;margin:0;}
+.flag p+p{margin-top:14px;}
+.dark .flag{background:#33210F;border:1px solid #6E441F;}
+.dark .flag h3{color:#F0A36A;}
+.dark .flag p{color:#E0B694;}
+
+.footer{margin:auto 0 0 0;padding-top:30px;font-size:23px;line-height:1.45;color:#8A93A1;}
+.dark .footer{color:#76818F;}
+.accent .footer{color:#6B3A18;}
+
+.bignum{font-family:'Space Grotesk',Verdana,sans-serif;font-size:150px;font-weight:600;line-height:1;color:var(--amber);margin:0 0 20px 0;letter-spacing:-3px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+section>.eyebrow,section>h1,section>h2,section>h3,section>p,section>.cards,section>.statrow,section>table,section>.steps,section>.rule,section>.panel,section>.split,section>.flag,section>.pills,section>.bignum{animation:rise 400ms both;}
+section>*:nth-child(2){animation-delay:70ms;}
+section>*:nth-child(3){animation-delay:140ms;}
+section>*:nth-child(4){animation-delay:210ms;}
+section>*:nth-child(5){animation-delay:280ms;}
+section>*:nth-child(6){animation-delay:350ms;}
+section>*:nth-child(7){animation-delay:420ms;}
+
+/* ---- local standalone viewer chrome (not part of the published deck) ---- */
+html{background:#20242B;}
+body{margin:0;padding:40px 0 80px;font-family:'Inter',Arial,sans-serif;}
+.slot{position:relative;overflow:hidden;margin:0 auto;background:#F7F6F2;box-shadow:0 14px 44px rgba(0,0,0,.45);}
+.stage{width:1920px;height:1080px;transform-origin:top left;}
+section>aside{display:none;}
+section>*{animation:none !important;}
+.caption{max-width:1920px;margin:12px auto 44px;text-align:center;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#79828F;}
+.divider{max-width:1920px;margin:36px auto 18px;text-align:center;font-size:17px;color:#AEBBC9;font-weight:600;}
+.topbar{text-align:center;color:#AEBBC9;font-size:15px;margin:0 0 36px;line-height:1.7;}
+.topbar b{color:#F7F6F2;font-size:19px;}
+.topbar a{color:#E07A3F;}
+</style>
+</head>
+<body>
+<p class="topbar"><b>Predict, Price, Audit — Three-Project Portfolio</b><br>
+56 slides · local standalone copy · speaker notes are in <code>speaker-notes.md</code></p>
+<p class="divider">The argument these three systems make together.</p>
+<div class="slot" id="s-cover"><div class="stage"><section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">INDUSTRIAL AI · ENGINEERING PORTFOLIO · 2026</p>
+<h1>Predict. Price.<br>Audit.</h1>
+<hr class="rule">
+<p class="lead">Three independent systems that turn raw sensor data into a maintenance decision a manager can actually defend — and then check whether the data underneath it could be trusted in the first place.</p>
+<div class="grow"></div>
+<div class="cards">
+<div class="card">
+<p class="tagline">PROJECT 1</p>
+<h3>Asset Intelligence Platform</h3>
+<p>Which machine will fail, and when?</p>
+</div>
+<div class="card">
+<p class="tagline">PROJECT 2</p>
+<h3>Asset Economics Engine</h3>
+<p>Which repairs deserve the budget, and what does being wrong cost?</p>
+</div>
+<div class="card">
+<p class="tagline">PROJECT 3</p>
+<h3>Sensor Integrity Engine</h3>
+<p>Can the sensors feeding both of those be trusted at all?</p>
+</div>
+</div>
+</section></div></div>
+<p class="caption">1 / 56 &nbsp;·&nbsp; cover</p>
+<div class="slot" id="s-thesis"><div class="stage"><section id="thesis" data-transition="fade">
+<p class="eyebrow">THE ARGUMENT</p>
+<h2>One chain, three links</h2>
+<p class="quote">A prediction is only as useful as the budget behind it.<br>A budget is only as sound as the data it was priced from.</p>
+<hr class="rule">
+<table>
+<tr><th width="22%">The question</th><th width="30%">The system</th><th width="48%">What it hands over</th></tr>
+<tr><td><b>Will it fail?</b></td><td>Asset Intelligence Platform</td><td>A failure risk and a time window for each machine, with the evidence behind it</td></tr>
+<tr><td><b>Is fixing it worth it?</b></td><td>Asset Economics Engine</td><td>A funded repair list that fits the budget, and the cost of getting it wrong either way</td></tr>
+<tr><td><b>Can we believe the data?</b></td><td>Sensor Integrity Engine</td><td>A verdict on whether each reading came from a real fault or a faulty instrument</td></tr>
+</table>
+<div class="grow"></div>
+<p class="small">Each system is a separate repository with its own data, its own tests and its own documentation. None imports code from another. They connect only through two plain files written to disk — so any one of them can be read, run or judged entirely on its own.</p>
+</section></div></div>
+<p class="caption">2 / 56 &nbsp;·&nbsp; thesis</p>
+<p class="divider">The problem: three different questions that each need their own answer.</p>
+<div class="slot" id="s-problem-world"><div class="stage"><section id="problem-world" class="accent" data-transition="fade">
+<p class="eyebrow">THE PROBLEM</p>
+<h2>Every plant runs on the same<br>uncomfortable arithmetic</h2>
+<p class="lead">There are more machines than there is money. Someone has to decide which ones get fixed this year. And almost nobody can show their working.</p>
+<div class="grow"></div>
+<div class="cards">
+<div class="card">
+<h3>Fix too late</h3>
+<p>A machine fails in service. An emergency repair typically costs around three times the planned one, before counting lost production.</p>
+</div>
+<div class="card">
+<h3>Fix too early</h3>
+<p>Money goes into a machine that had years left. That money is now not available for the machine that genuinely needed it.</p>
+</div>
+<div class="card">
+<h3>Fix the wrong thing</h3>
+<p>The alarm was never real. A sensor drifted, came loose or froze — and the whole decision was built on a reading that was never true.</p>
+</div>
+</div>
+</section></div></div>
+<p class="caption">3 / 56 &nbsp;·&nbsp; problem-world</p>
+<div class="slot" id="s-problem-three"><div class="stage"><section id="problem-three" data-transition="fade">
+<p class="eyebrow">WHY THREE SYSTEMS</p>
+<h2>Three different problems, same coat</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">01</p>
+<div class="stepbody">
+<h3>Prediction is a question about physics</h3>
+<p>It asks what the vibration, temperature and pressure readings say about the condition of a part. The answer is a risk and a time window. Getting it right needs signal processing and statistics.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">02</p>
+<div class="stepbody">
+<h3>Budgeting is a question about money and scarcity</h3>
+<p>It asks which subset of repairs, out of hundreds of candidates, buys down the most expected loss for a fixed amount of cash. A risk score alone cannot answer this: ranking machines by risk does not tell you where the money goes furthest.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">03</p>
+<div class="stepbody">
+<h3>Trust is a question about the instruments themselves</h3>
+<p>It asks whether the reading that triggered everything was real. Both systems above quietly assume the sensors are honest. That assumption is rarely tested, and it is the one that silently invalidates the other two.</p>
+</div>
+</div>
+</div>
+<div class="grow"></div>
+<div class="flag">
+<h3>The consequence</h3>
+<p>Answer only the first question and you have a research demo. Answer the first two and you have a planning tool nobody can audit. All three, and you have something a plant manager can sign their name to.</p>
+</div>
+</section></div></div>
+<p class="caption">4 / 56 &nbsp;·&nbsp; problem-three</p>
+<div class="slot" id="s-problem-gap"><div class="stage"><section id="problem-gap" class="dark" data-transition="fade">
+<p class="eyebrow">EVIDENCE, NOT ASSERTION</p>
+<h2>Three measurements that prove the gap</h2>
+<div class="cards">
+<div class="card">
+<p class="tagline">RISK SCORES ALONE FAIL</p>
+<h3>Not one repair was justified</h3>
+<p>Running the budget optimiser on 95 real machines using failure risk and repair cost alone, no repair was ever worth funding — at any budget, at any risk level. The missing piece was the premium you pay for an emergency. Risk ranking cannot find that on its own.</p>
+</div>
+<div class="card">
+<p class="tagline">QUIET FAULTS ARE WORSE</p>
+<h3>A frozen sensor hid real faults</h3>
+<p>A sensor that freezes hid a genuine, already-happening machine fault in 20% of tested cases; one that drops out, 12%. Sensors that get noisy or drift never once hid a fault. The dangerous failure is the silent one, not the loud one.</p>
+</div>
+<div class="card">
+<p class="tagline">PERFECT SCORES ARE SUSPECT</p>
+<h3>A 100% score was a bad test</h3>
+<p>The knowledge search scored a perfect 100% — but the test only covered two-thirds of the documents. Extending it to all of them dropped the score. The original number was measuring the test, not the system.</p>
+</div>
+</div>
+<div class="grow"></div>
+<p class="small">Every figure on this slide was produced by running the code on real published data, and is recorded with the exact command, commit and machine that produced it.</p>
+</section></div></div>
+<p class="caption">5 / 56 &nbsp;·&nbsp; problem-gap</p>
+<p class="divider">Executive summary of what was built and the principle behind it.</p>
+<div class="slot" id="s-exec-what"><div class="stage"><section id="exec-what" class="has-footer" data-transition="fade">
+<p class="eyebrow">EXECUTIVE SUMMARY</p>
+<h2>What was built</h2>
+<table>
+<tr><th width="19%">System</th><th width="27%">What it does</th><th width="27%">Data it runs on</th><th width="27%">What it produces</th></tr>
+<tr>
+<td><b>Asset Intelligence Platform</b><br><span class="mono">predict</span></td>
+<td>Reads machine sensor history, estimates how much useful life is left, and drafts a work order explaining why</td>
+<td>NASA engine run-to-failure records — 100 engines run until they broke, plus 18 knowledge documents</td>
+<td>A remaining-life estimate, a cited explanation, a schedule, and a built-in human approval step</td>
+</tr>
+<tr>
+<td><b>Asset Economics Engine</b><br><span class="mono">price</span></td>
+<td>Turns failure risk into money, then picks the repair list that fits the budget and buys down the most loss</td>
+<td>A public wind-farm benchmark — 95 monitored periods across 36 turbines, 45 ending in a real fault</td>
+<td>A funded repair list, the cost of under- and over-investing per machine, and a written explanation</td>
+</tr>
+<tr>
+<td><b>Sensor Integrity Engine</b><br><span class="mono">audit</span></td>
+<td>Checks each sensor for five failure modes, tells a broken instrument from a broken machine, and traces the damage</td>
+<td>A chemical-plant process simulation with 52 measured variables and 20 documented process faults</td>
+<td>A per-sensor health verdict, an instrument-versus-process ruling, and a contamination report</td>
+</tr>
+</table>
+<p class="footer">All three run on a single desktop machine. No cloud services, no paid data, no proprietary plant records.</p>
+</section></div></div>
+<p class="caption">6 / 56 &nbsp;·&nbsp; exec-what</p>
+<div class="slot" id="s-exec-scale"><div class="stage"><section id="exec-scale" data-transition="fade">
+<p class="eyebrow">EXECUTIVE SUMMARY</p>
+<h2>The scale of it</h2>
+<div class="statrow">
+<div class="statcell"><p class="stat">3</p><p class="statlabel">independent repositories, each complete and runnable on its own, sharing no code</p></div>
+<div class="statcell"><p class="stat">15</p><p class="statlabel">delivery phases, every one of them run end to end on real data before being called done</p></div>
+<div class="statcell"><p class="stat">39</p><p class="statlabel">analysis notebooks, each executed for real — none left as untested example code</p></div>
+<div class="statcell"><p class="stat">182</p><p class="statlabel">automated tests passing across the three systems</p></div>
+</div>
+<hr class="rule">
+<div class="statrow">
+<div class="statcell"><p class="stat">4</p><p class="statlabel">public datasets, each licence checked at the original source before use</p></div>
+<div class="statcell"><p class="stat">19</p><p class="statlabel">written decision records explaining why each major choice was made, including the rejected options</p></div>
+<div class="statcell"><p class="stat">40</p><p class="statlabel">measured figures, each recorded with the command, code version and machine that produced it</p></div>
+<div class="statcell"><p class="stat">0</p><p class="statlabel">results reported from simulated or placeholder data without saying so explicitly</p></div>
+</div>
+<div class="grow"></div>
+<p class="small">Hardware used throughout: one desktop workstation with a 16&nbsp;GB consumer graphics card. The language models used for written explanations run locally on the same machine — nothing is sent to an external service.</p>
+</section></div></div>
+<p class="caption">7 / 56 &nbsp;·&nbsp; exec-scale</p>
+<div class="slot" id="s-exec-principle"><div class="stage"><section id="exec-principle" class="dark" data-transition="fade">
+<p class="eyebrow">HOW THE WORK WAS DONE</p>
+<h2>Built to be checked</h2>
+<p class="lead">Four rules were enforced throughout. Each one cost time.</p>
+<div class="cards">
+<div class="card">
+<p class="tagline">RULE 01</p>
+<h3>It only counts if it ran</h3>
+<p>No result is reported from example code. Every notebook was executed on the real downloaded data before its phase was called finished.</p>
+</div>
+<div class="card">
+<p class="tagline">RULE 02</p>
+<h3>A perfect score is a bug report</h3>
+<p>Any metric landing exactly on 100% is treated as a broken test until proven otherwise. One did — the test turned out to be too easy.</p>
+</div>
+<div class="card">
+<p class="tagline">RULE 03</p>
+<h3>Publish what did not work</h3>
+<p>The wind-farm model found no significant effect. That is reported as the headline finding, not hidden behind a flattering chart.</p>
+</div>
+<div class="card">
+<p class="tagline">RULE 04</p>
+<h3>Every number shows its receipts</h3>
+<p>Each figure is stored with the command that produced it, the code version, and the machine it ran on — so anyone can reproduce it.</p>
+</div>
+</div>
+<p class="small">The limits of each system are written into a standing document that grows with every phase, rather than being discovered later by whoever inherits the work.</p>
+</section></div></div>
+<p class="caption">8 / 56 &nbsp;·&nbsp; exec-principle</p>
+<p class="divider">Project 1, step by step: predicting which machine fails and when.</p>
+<div class="slot" id="s-p1-intro"><div class="stage"><section id="p1-intro" class="dark" data-transition="fade">
+<p class="eyebrow">PROJECT ONE</p>
+<p class="bignum">01</p>
+<h2>Asset Intelligence Platform</h2>
+<hr class="rule">
+<p class="lead">Answers the first question: <b>which machine is wearing out, how long has it got, and what should somebody do about it this week?</b></p>
+<div class="grow"></div>
+<div class="pills">
+<p class="pill">Signal processing</p>
+<p class="pill">Remaining-life prediction</p>
+<p class="pill">Document search</p>
+<p class="pill">Decision agent</p>
+<p class="pill">Scheduling</p>
+<p class="pill">Monitoring</p>
+</div>
+</section></div></div>
+<p class="caption">9 / 56 &nbsp;·&nbsp; p1-intro</p>
+<div class="slot" id="s-p1-analogy"><div class="stage"><section id="p1-analogy" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · IN PLAIN WORDS</p>
+<h2>The dashboard warning light, done properly</h2>
+<div class="split">
+<div class="col">
+<div class="panel">
+<h3>What a warning light does</h3>
+<p>It comes on after something has already gone wrong. It says only that something is wrong, not what or how urgently. It gives no reasoning you can check, and it does not book the garage.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<h3>What this system does</h3>
+<p>It watches the sensor trend over the machine's whole life, estimates how many cycles are left, explains that by quoting the guidance it used, drafts the work order, waits for human approval, then fits the job into the week.</p>
+</div>
+</div>
+</div>
+<h3>The term that matters: <span class="mono">remaining useful life</span></h3>
+<p>This is simply the answer to "how much longer will this keep working?", expressed in running cycles rather than a date. A cycle is one complete period of operation. Saying a machine has roughly 40 cycles left is more honest than saying it will fail on the 14th, because the machine does not know what day it is — it only knows how hard it has worked.</p>
+</section></div></div>
+<p class="caption">10 / 56 &nbsp;·&nbsp; p1-analogy</p>
+<div class="slot" id="s-p1-data"><div class="stage"><section id="p1-data" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · THE DATA</p>
+<h2>Machines genuinely run until they broke</h2>
+<div class="split">
+<div class="col">
+<h3>What is in it</h3>
+<p>A public NASA dataset of simulated engines. Each engine is monitored by 21 sensors — temperatures, pressures, speeds — recorded once per operating cycle, from healthy through to failure.</p>
+</div>
+<div class="col">
+<h3>Why it is the right dataset</h3>
+<p>Because every engine was run all the way to failure, the true remaining life at any point is known. That makes it possible to score a prediction honestly instead of guessing whether it was close.</p>
+</div>
+</div>
+<div class="panel">
+<h3>The shape of it, in plain numbers</h3>
+<p>Around 100 engines in each of four sets. One row per engine per operating cycle. Engines live for a few dozen to a few hundred cycles, so the dataset is long and thin: many readings about relatively few machines.</p>
+</div>
+<p class="footer">Source: NASA C-MAPSS turbofan degradation dataset, downloaded from the original NASA repository. Licence checked at source before use.</p>
+</section></div></div>
+<p class="caption">11 / 56 &nbsp;·&nbsp; p1-data</p>
+<div class="slot" id="s-p1-data2"><div class="stage"><section id="p1-data2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · THE DATA, CONTINUED</p>
+<h2>The four sets, and why difficulty matters</h2>
+<table>
+<tr><th width="22%">Set</th><th width="40%">Operating conditions</th><th width="38%">Fault types present</th></tr>
+<tr><td><b>FD001</b></td><td>One</td><td>One</td></tr>
+<tr><td><b>FD002</b></td><td>Six</td><td>One</td></tr>
+<tr><td><b>FD003</b></td><td>One</td><td>Two</td></tr>
+<tr><td><b>FD004</b></td><td>Six</td><td>Two</td></tr>
+</table>
+<div class="flag">
+<h3>All four were run, not just the easy one</h3>
+<p>Accuracy was broadly similar across all four sets, between 17.1 and 19.0 cycles of error. But the penalty for predicting <i>late</i> rose sharply on FD002 and FD004 — the two with six operating conditions. That is a real effect of varied operating conditions, and it is reported rather than avoided by showing only FD001.</p>
+</div>
+<p class="footer">Reporting only the easiest subset is common practice; the harder sets are where a method's limits show</p>
+</section></div></div>
+<p class="caption">12 / 56 &nbsp;·&nbsp; p1-data2</p>
+<div class="slot" id="s-p1-process-a"><div class="stage"><section id="p1-process-a" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGES 1–3</p>
+<h2>From raw readings to a first prediction</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">01</p>
+<div class="stepbody">
+<h3>Get the data in, and look at it before modelling anything</h3>
+<p>The raw files are loaded into a local database and charted. Several of the 21 sensors never move at all across an engine's entire life — they carry no information and are dropped. Doing this first prevents a model from finding false patterns in constants.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">02</p>
+<div class="stepbody">
+<h3>Turn readings into features that describe wear</h3>
+<p>A single temperature reading says little. What matters is how it is moving. Each sensor becomes a small set of descriptions: its recent average, how much it varies, and which direction it is trending. This is the step that converts "a number" into "evidence of wear".</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">03</p>
+<div class="stepbody">
+<h3>Train simple models first, and record every run</h3>
+<p>Three conventional models are trained to predict remaining life, and compared against two deliberately naive ones — always guessing the average, and drawing a straight line from the current trend. Every run is logged to an experiment tracker so results can be compared later rather than remembered.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 1–3 of 8 · Asset Intelligence Platform</p>
+</section></div></div>
+<p class="caption">13 / 56 &nbsp;·&nbsp; p1-process-a</p>
+<div class="slot" id="s-p1-process-a2"><div class="stage"><section id="p1-process-a2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGE 3 IN CLOSE-UP</p>
+<h2>Why the naive comparisons matter</h2>
+<p class="lead">A model is only as good as the laziest alternative to it.</p>
+<div class="statrow">
+<div class="statcell">
+<p class="stat">42</p>
+<p class="statlabel">cycles of error from simply guessing the fleet average every time</p>
+</div>
+<div class="statcell">
+<p class="stat">55</p>
+<p class="statlabel">cycles of error from extending the current trend in a straight line</p>
+</div>
+<div class="statcell">
+<p class="stat">17.6</p>
+<p class="statlabel">cycles of error from the best conventional model that was trained</p>
+</div>
+</div>
+<div class="flag">
+<h3>What the comparison buys</h3>
+<p>Without those two reference points, "17.6" is just a number with no meaning attached. With them, it is a claim: the model is roughly two and a half times better than the cheapest possible alternative. The straight-line result is informative in its own right — it scored worse than guessing, which tells you wear is not linear, so naive trend-following actively misleads.</p>
+</div>
+<p class="footer">Measured on the same held-out engines, same scoring rule, for all three · Asset Intelligence Platform</p>
+</section></div></div>
+<p class="caption">14 / 56 &nbsp;·&nbsp; p1-process-a2</p>
+<div class="slot" id="s-p1-process-b"><div class="stage"><section id="p1-process-b" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGES 4–6</p>
+<h2>From a prediction to a recommendation</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">04</p>
+<div class="stepbody">
+<h3>Try a deep learning model — and report that it lost</h3>
+<p>A neural network was trained on 30-cycle windows of sensor history. It scored an error of 18.0 cycles against the simpler model's 17.6. On this dataset, at this size, the more complex approach was not better and was not adopted.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">05</p>
+<div class="stepbody">
+<h3>Give the system something to reason from</h3>
+<p>A library of 18 maintenance documents was written, covering bearing faults, alignment, lubrication, gear wear, oil analysis and the relevant inspection standards. A search combining keyword matching with meaning-based matching retrieves the right document for a question 98% of the time.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">06</p>
+<div class="stepbody">
+<h3>Draft the work order, and stop for a human</h3>
+<p>An agent pulls the machine's signal evidence and the matching guidance, then drafts a work order with a recommended action, a priority and a required skill — every claim citing the document it came from. No path through the code can mark a work order approved without a person doing it.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 4–6 of 8 · Asset Intelligence Platform</p>
+</section></div></div>
+<p class="caption">15 / 56 &nbsp;·&nbsp; p1-process-b</p>
+<div class="slot" id="s-p1-process-b2"><div class="stage"><section id="p1-process-b2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGE 4 IN CLOSE-UP</p>
+<h2>A correction worth showing</h2>
+<p class="lead">The neural network first looked like a winner. It was not.</p>
+<div class="cards">
+<div class="card">
+<p class="tagline">FIRST RECORDED</p>
+<p>The network scored 16.8 cycles and appeared to beat the simpler model at 17.6.</p>
+</div>
+<div class="card">
+<p class="tagline">RE-RUN</p>
+<p>Repeated with different random starting conditions, it scored 16.8, then 15.7, then 18.0.</p>
+</div>
+<div class="card">
+<p class="tagline">RESOLVED</p>
+<p>Seed fixed, figure corrected to 18.0, and the original claim withdrawn in writing.</p>
+</div>
+</div>
+<div class="flag">
+<h3>The rule this produced</h3>
+<p>A result that moves by over two cycles depending on where the maths happens to start is not a result. Every model run in the project now records its random seed, and any claim that cannot be reproduced from a recorded command is withdrawn rather than explained away.</p>
+</div>
+<p class="footer">The withdrawal is recorded permanently in the project's decision log · Asset Intelligence Platform</p>
+</section></div></div>
+<p class="caption">16 / 56 &nbsp;·&nbsp; p1-process-b2</p>
+<div class="slot" id="s-p1-process-c"><div class="stage"><section id="p1-process-c" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGES 7–8</p>
+<h2>From a recommendation to real work</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">07</p>
+<div class="stepbody">
+<h3>Fit the approved jobs into a real week</h3>
+<p>Approved work orders go to a scheduler that respects the things a spreadsheet forgets: a technician's skill has to match the job, shifts have limits, two jobs cannot use the same person at once, and urgent work must land early. Fifty jobs across six technicians are solved in about ten seconds.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">08</p>
+<div class="stepbody">
+<h3>Watch the model for drift, and gate its replacement</h3>
+<p>Once running, two things are monitored: whether incoming sensor data has started to look different from what the model was trained on, and whether a proposed new model is genuinely better. Both are automated checks, not opinions.</p>
+</div>
+</div>
+</div>
+<div class="panel">
+<h3>The scheduler refuses rather than pretends</h3>
+<p>One test job required a skill nobody on the crew had. The scheduler left it unscheduled and said so, instead of quietly assigning it to someone unqualified. Refusing to answer is a valid answer.</p>
+</div>
+<p class="footer">Stages 7–8 of 8 · Asset Intelligence Platform</p>
+</section></div></div>
+<p class="caption">17 / 56 &nbsp;·&nbsp; p1-process-c</p>
+<div class="slot" id="s-p1-process-c2"><div class="stage"><section id="p1-process-c2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGE 8 IN CLOSE-UP</p>
+<h2>The promotion gate refuses too</h2>
+<p class="lead">A new model does not reach service because someone believes in it.</p>
+<div class="statrow">
+<div class="statcell">
+<p class="stat">5</p>
+<p class="statlabel">attempts to promote a new model into service</p>
+</div>
+<div class="statcell">
+<p class="stat">3</p>
+<p class="statlabel">accepted — measurably better than the model already running</p>
+</div>
+<div class="statcell">
+<p class="stat">2</p>
+<p class="statlabel">blocked, and the reason recorded permanently</p>
+</div>
+</div>
+<div class="panel">
+<h3>Why the two were blocked</h3>
+<p>One performed worse than the model already in place. The other arrived without a stated reason for the change — no explanation of what it was meant to improve. Both refusals are kept on the record, because a gate that only ever says yes is not a gate, and the pattern of what it rejected is the evidence that it works.</p>
+</div>
+<p class="footer">Both checks are automated and run before any model can serve a prediction · Asset Intelligence Platform</p>
+</section></div></div>
+<p class="caption">18 / 56 &nbsp;·&nbsp; p1-process-c2</p>
+<div class="slot" id="s-p1-results"><div class="stage"><section id="p1-results" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · WHAT CAME OUT</p>
+<h2>Measured results</h2>
+<table>
+<tr><th width="34%">What was measured</th><th width="24%">Result</th><th width="42%">How to read it</th></tr>
+<tr><td><b>Remaining-life error</b><br>best conventional model</td><td class="mono">17.6 cycles</td><td>Average miss on engines capped at 125 cycles. Guessing the average misses by 42.</td></tr>
+<tr><td><b>Remaining-life error,</b> neural network</td><td class="mono">18.0 cycles</td><td>Slightly worse than the simpler model. Reported, not adopted.</td></tr>
+<tr><td><b>Harder data variants</b><br>four sets run</td><td class="mono">17.1 – 19.0</td><td>Accuracy held across all four. Late-prediction penalties rose on the harder two.</td></tr>
+<tr><td><b>Knowledge search</b><br>right document in top five</td><td class="mono">98.3%</td><td>Across 58 questions on all 18 documents. The one miss shared no words with its answer.</td></tr>
+<tr><td><b>Agent quality check</b><br>10 scenarios</td><td class="mono">10 / 10</td><td>Every answer cited a real document. Three correctly declined to raise any work order.</td></tr>
+<tr><td><b>Drift detection</b> on injected change</td><td class="mono">1 window</td><td>Caught an injected data shift at once, with no false alarms when stable.</td></tr>
+</table>
+<p class="footer">Every figure reproducible from the recorded command and code version · full test suite: 60 passing</p>
+</section></div></div>
+<p class="caption">19 / 56 &nbsp;·&nbsp; p1-results</p>
+<div class="slot" id="s-p1-honest"><div class="stage"><section id="p1-honest" class="dark" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · WHAT IT CANNOT DO</p>
+<h2>The limits, stated plainly</h2>
+<div class="cards">
+<div class="card">
+<h3>Simulated engines, not a plant</h3>
+<p>The data is a high-quality simulation. It is the right tool for proving a method, not evidence that the same accuracy holds on a specific real machine.</p>
+</div>
+<div class="card">
+<h3>A small knowledge library</h3>
+<p>Eighteen documents prove the search works and are far too few to claim enterprise-grade retrieval. Reported as "the mechanism works", never as production quality.</p>
+</div>
+<div class="card">
+<h3>One metric deliberately discounted</h3>
+<p>A 98% score for "did the report stick to its sources" is guaranteed by the template, which copies its sentences from the source. Recorded as a wiring check only.</p>
+</div>
+</div>
+<div class="split">
+<div class="col">
+<h3>Deliberately left undone</h3>
+<p>A second dataset of real bearing vibration recordings was downloaded and then deliberately not used, to avoid widening scope before the other two systems existed. It is documented as unused, not quietly shelved.</p>
+</div>
+<div class="col">
+<h3>The gap this creates</h3>
+<p>Every output assumes its sensor readings are honest. The system marks that assumption on each decision as <span class="mono">unaudited</span> and never computes it. Closing that gap is the whole job of Project 3.</p>
+</div>
+</div>
+</section></div></div>
+<p class="caption">20 / 56 &nbsp;·&nbsp; p1-honest</p>
+<p class="divider">Project 2, step by step: pricing the maintenance decision under a fixed budget.</p>
+<div class="slot" id="s-p2-intro"><div class="stage"><section id="p2-intro" class="dark" data-transition="fade">
+<p class="eyebrow">PROJECT TWO</p>
+<p class="bignum">02</p>
+<h2>Asset Economics Engine</h2>
+<hr class="rule">
+<p class="lead">Answers the second question: <b>given a fixed budget and far more candidates than money, which repairs get funded — and what does being wrong cost in each direction?</b></p>
+<div class="grow"></div>
+<div class="pills">
+<p class="pill">Survival analysis</p>
+<p class="pill">Cost modelling</p>
+<p class="pill">Monte Carlo simulation</p>
+<p class="pill">Constraint optimisation</p>
+<p class="pill">Written explanations</p>
+</div>
+</section></div></div>
+<p class="caption">21 / 56 &nbsp;·&nbsp; p2-intro</p>
+<div class="slot" id="s-p2-analogy"><div class="stage"><section id="p2-analogy" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · IN PLAIN WORDS</p>
+<h2>The budget meeting</h2>
+<p class="lead">You have one pot of money and ninety-five machines. Fixing one now is cheap; fixing it after it breaks costs roughly three times more. Which ones do you fund?</p>
+<div class="split">
+<div class="col">
+<div class="panel">
+<h3>What most teams do</h3>
+<p>Rank the machines by risk and work down the list until the money runs out.</p>
+<p>This feels rigorous and is quietly wrong. It ignores what each repair costs, how much damage each failure would actually do, and how confident the risk estimate is. A high-risk cheap component and a high-risk expensive one are not the same decision.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<h3>What this system does</h3>
+<p>Convert each machine's risk into an expected cost in currency, for both mistakes: funding something that would not have failed, and not funding something that does.</p>
+<p>Then let an optimiser choose the combination that fits the budget and removes the most expected loss — often not the top of the risk list.</p>
+</div>
+</div>
+</div>
+</section></div></div>
+<p class="caption">22 / 56 &nbsp;·&nbsp; p2-analogy</p>
+<div class="slot" id="s-p2-analogy2"><div class="stage"><section id="p2-analogy2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · THE PHRASE THAT DRIVES IT</p>
+<h2>The cost of being wrong</h2>
+<div class="split">
+<div class="col">
+<div class="panel">
+<h3>Wrong by not acting</h3>
+<p>You decline to fund a repair and the machine fails anyway. You now pay the emergency price instead of the planned one. Measured here: <b>€5,180</b> on average per machine, <b>€66,270</b> in the worst case.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<h3>Wrong by acting</h3>
+<p>You fund a repair on a machine that would have been fine. The money is spent and nothing was prevented. Measured here: <b>€12,962</b> on average per machine, <b>€164,496</b> in the worst case.</p>
+</div>
+</div>
+</div>
+<div class="flag">
+<h3>Why both are always reported together</h3>
+<p>Every funding decision can fail in two directions and they cost different amounts. Reporting only one makes any recommendation look better than it is — so both appear side by side, per machine, in every output this system produces.</p>
+</div>
+<p class="footer">Both figures are materials cost only; labour, vessels and lost production are excluded · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">23 / 56 &nbsp;·&nbsp; p2-analogy2</p>
+<div class="slot" id="s-p2-data"><div class="stage"><section id="p2-data" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · THE DATA</p>
+<h2>A real wind fleet, faults labelled</h2>
+<div class="split">
+<div class="col">
+<h3>What is in it</h3>
+<p>A published benchmark covering 36 wind turbines across three farms — one onshore, two offshore — with 89 years of operating data between them. It contains 95 labelled monitoring periods. In 45 of them, a real fault followed. In the other 50, nothing happened.</p>
+<h3>Why that balance matters</h3>
+<p>Having genuine non-events is as important as having faults. Without them there is nothing to compare against, and any model will appear to find a signal whether or not one exists.</p>
+</div>
+<div class="col">
+<div class="panel">
+<h3>The number that constrains everything</h3>
+<p class="stat">45</p>
+<p class="statlabel">real fault events in total. Not forty-five thousand.</p>
+<p class="small">This is a small-data problem, and it was treated as one. Forty-five events support a simple model with one explanatory factor. They do not support a complex model with many — and every result is reported with the uncertainty that this count implies, rather than with a confident-looking number the data cannot justify.</p>
+</div>
+</div>
+</div>
+<p class="footer">Source: a public wind-turbine monitoring benchmark with a peer-reviewed paper. Licence and share-alike obligation verified at source.</p>
+</section></div></div>
+<p class="caption">24 / 56 &nbsp;·&nbsp; p2-data</p>
+<div class="slot" id="s-p2-process-a"><div class="stage"><section id="p2-process-a" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGES 1–2</p>
+<h2>From sensor history to money</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">01</p>
+<div class="stepbody">
+<h3>Estimate how long each machine is likely to last</h3>
+<p>This uses survival analysis — the same mathematics hospitals use to study how long patients live after a treatment. It is built for exactly this situation: some subjects fail during the study, others are still fine when it ends, and both carry information. Each turbine's sensor behaviour is condensed into a single health indicator, and the model learns how that indicator relates to time-until-fault.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">02</p>
+<div class="stepbody">
+<h3>Attach a real price to every possible failure</h3>
+<p>Risk only becomes a decision once it has a currency attached. Repair costs come from a published study of roughly 350 offshore turbines over 1,768 turbine-years: a gearbox replacement around €230,000, a generator around €60,000, routine minor repairs under €200. Each of the 45 real faults was read and matched by hand to a component and a severity — 9 major replacements, 17 major repairs, 19 minor ones.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 1–2 of 5 · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">25 / 56 &nbsp;·&nbsp; p2-process-a</p>
+<div class="slot" id="s-p2-process-a2"><div class="stage"><section id="p2-process-a2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGE 1 IN CLOSE-UP</p>
+<h2>A trap caught before it reached the results</h2>
+<p class="lead">The first health indicator looked strongly predictive. It was not.</p>
+<div class="statrow">
+<div class="statcell">
+<p class="stat">~8</p>
+<p class="statlabel">typical indicator value on the onshore farm</p>
+</div>
+<div class="statcell">
+<p class="stat">~25</p>
+<p class="statlabel">typical value on the first offshore farm</p>
+</div>
+<div class="statcell">
+<p class="stat">~50</p>
+<p class="statlabel">typical value on the second offshore farm</p>
+</div>
+</div>
+<div class="flag">
+<h3>The model was recognising farms, not sickness</h3>
+<p>Those three values held regardless of whether a fault actually followed. The indicator was really a label saying which farm a turbine belonged to. The fix was to measure each turbine against its own farm's normal rather than against the fleet — after which the farm effect disappears to within a billionth.</p>
+</div>
+<p class="footer">Found by checking the indicator against farm membership before trusting any result · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">26 / 56 &nbsp;·&nbsp; p2-process-a2</p>
+<div class="slot" id="s-p2-process-b"><div class="stage"><section id="p2-process-b" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGES 3–4</p>
+<h2>From a single estimate to a budget</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">03</p>
+<div class="stepbody">
+<h3>Replace one number with a range</h3>
+<p>The model's parameters are estimates, so any cost built on them is an estimate too. The whole fleet calculation is re-run a thousand times, each time drawing slightly different but equally plausible parameters. The output is not "the fleet will cost €493,802" but "most likely around €494,000, realistically between €418,000 and €571,000". A thousand runs was chosen by testing: fifty thousand changed the answer by less than a tenth of a percent.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">04</p>
+<div class="stepbody">
+<h3>Let a solver pick the combination, not a ranking</h3>
+<p>Choosing which repairs to fund within a fixed budget is a classic packing problem, and a constraint solver handles it exactly. It is told the budget, each repair's cost, and each repair's expected saving, and it returns the single best affordable combination. On the risk-averse view it filled the budget to 99.9998% — picking a genuinely non-obvious set, not simply the most expensive items.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 3–4 of 5 · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">27 / 56 &nbsp;·&nbsp; p2-process-b</p>
+<div class="slot" id="s-p2-process-b2"><div class="stage"><section id="p2-process-b2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGE 4 IN CLOSE-UP</p>
+<h2>The finding that forced a design change</h2>
+<p class="bignum">0 of 95</p>
+<p class="lead">repairs were worth funding on materials cost alone, at any budget.</p>
+<div class="panel">
+<h3>Why that check ran first, deliberately</h3>
+<p>Only when the published ratio for emergency work — roughly three times planned cost — was applied did funding anything early become rational. Running the optimiser before choosing that premium means the premium is a documented input, not a number quietly tuned until the answer looked sensible.</p>
+</div>
+<p class="footer">The emergency premium is the single assumption the entire business case rests on · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">28 / 56 &nbsp;·&nbsp; p2-process-b2</p>
+<div class="slot" id="s-p2-process-c"><div class="stage"><section id="p2-process-c" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGE 5</p>
+<h2>Explain every decision in plain words</h2>
+<p>A funded list with no reasoning is not a decision anyone can defend in a meeting. The final stage runs a language model — hosted locally on the same desktop, nothing sent to an external service — over all 95 machines. For each one it states what the machine is, what it would cost to fix now, what it would cost to be wrong in either direction, whether each of the two budget views funds it, and every caveat that applies.</p>
+<h3>Switching on a real model exposed four genuine bugs</h3>
+<div class="cards">
+<div class="card">
+<p class="tagline">BUG 01</p>
+<p>The check demanded the machine's internal ID number appear in the text. Real prose says "the pitch system on this turbine" — correct, grounded, and failed the check.</p>
+</div>
+<div class="card">
+<p class="tagline">BUG 02</p>
+<p>The check compared text exactly. The model wrote "gearbox"; the stored component was "Gearbox". Five of eight reports failed on capitalisation alone.</p>
+</div>
+</div>
+<p class="footer">Stage 5 of 5 · one 195,000-character audit report, one section per machine · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">29 / 56 &nbsp;·&nbsp; p2-process-c</p>
+<div class="slot" id="s-p2-process-c2"><div class="stage"><section id="p2-process-c2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGE 5 CONTINUED</p>
+<h2>Two more the stand-in never caught</h2>
+<div class="cards">
+<div class="card">
+<p class="tagline">BUG 03</p>
+<p>The report generated each explanation, checked it, then discarded the text — defeating the entire purpose of the stage the moment real prose existed to keep.</p>
+</div>
+<div class="card">
+<p class="tagline">BUG 04</p>
+<p>The timeout limited the gap between network packets, not total time. A slow response kept the job alive for two and a half hours before anyone noticed.</p>
+</div>
+</div>
+<div class="flag">
+<h3>What this says about testing</h3>
+<p>All four bugs passed every test written against a stand-in. Three of them would have quietly degraded the output rather than crashing, which is the worst failure mode: nothing alerts, and the result is simply worse. Each one is now covered by a test written from the real failure.</p>
+</div>
+<p class="footer">Stage 5 of 5 · all four found on the first real run, all four fixed · Asset Economics Engine</p>
+</section></div></div>
+<p class="caption">30 / 56 &nbsp;·&nbsp; p2-process-c2</p>
+<div class="slot" id="s-p2-results"><div class="stage"><section id="p2-results" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · WHAT CAME OUT</p>
+<h2>Measured results</h2>
+<table>
+<tr><th width="32%">What was measured</th><th width="26%">Result</th><th width="42%">How to read it</th></tr>
+<tr><td><b>Does the health indicator predict faults?</b></td><td class="mono">No clear effect</td><td>The plausible range sits on both sides of "no effect". With 45 events, it cannot be settled.</td></tr>
+<tr><td><b>Does it separate faults at all?</b></td><td class="mono">Slight, correct direction</td><td>Machines that later faulted scored modestly higher. Real, but too weak to rely on alone.</td></tr>
+<tr><td><b>Cost of under-investing</b><br>not funding something that fails</td><td class="mono">€5,180 average<br>€66,270 worst</td><td>Per machine. The worst cases are matched gearbox and generator replacements.</td></tr>
+<tr><td><b>Cost of over-investing</b><br>funding something that was fine</td><td class="mono">€12,962 average<br>€164,496 worst</td><td>Per machine. Larger on average than under-investing — the opposite of intuition.</td></tr>
+<tr><td><b>Fleet-wide exposure</b></td><td class="mono">€494,000<br>±€76,000</td><td>Expected cost of failures across all 95 machines, with a 90% range from 1,000 runs.</td></tr>
+<tr><td><b>Funded under a tight budget</b></td><td class="mono">2 of 95</td><td>On expected cost alone. Rising to 44 when judged on bad-case outcomes.</td></tr>
+</table>
+<p class="footer">Materials only — labour, vessels and lost production excluded; figures are a floor, not a total · 76 tests passing</p>
+</section></div></div>
+<p class="caption">31 / 56 &nbsp;·&nbsp; p2-results</p>
+<div class="slot" id="s-p2-honest"><div class="stage"><section id="p2-honest" class="dark" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · THE UNCOMFORTABLE RESULT</p>
+<h2>The finding is "we cannot tell yet"</h2>
+<div class="split">
+<div class="col">
+<h3>What was found</h3>
+<p>The relationship between the health indicator and time-to-failure was weak, and the range of plausible values includes "no relationship at all". At 45 events, this is what the data genuinely supports.</p>
+<h3>What was not done about it</h3>
+<p>The model was not re-specified until the result looked better. No subset was selected because it flattered the conclusion. The wide range is published as the finding, in the same place and the same size as everything else.</p>
+</div>
+<div class="col">
+<div class="flag">
+<h3>Why this still produces a useful system</h3>
+<p>The economic machinery does not depend on the risk estimate being sharp. It converts whatever risk is supplied into costs, propagates the uncertainty honestly, and allocates a budget against it. Feed it a better risk estimate and every downstream number improves automatically. What has been built and validated is the part that turns risk into decisions — stated as exactly that.</p>
+</div>
+</div>
+</div>
+<div class="grow"></div>
+<div class="statrow">
+<div class="statcell"><p class="statlabel"><b>Knock-on effect, reported not hidden:</b> because the risk estimate is weak, fleet risk scores span only 0.262 to 0.309. Allocation therefore turns mostly on cost, not risk.</p></div>
+<div class="statcell"><p class="statlabel"><b>A reproducibility note:</b> re-running the optimiser elsewhere funded 46 machines rather than 44 at identical total cost — several combinations are equally optimal. Diagnosed and documented.</p></div>
+</div>
+</section></div></div>
+<p class="caption">32 / 56 &nbsp;·&nbsp; p2-honest</p>
+<p class="divider">Project 3, step by step: auditing whether the sensors can be trusted at all.</p>
+<div class="slot" id="s-p3-intro"><div class="stage"><section id="p3-intro" class="dark" data-transition="fade">
+<p class="eyebrow">PROJECT THREE</p>
+<p class="bignum">03</p>
+<h2>Sensor Integrity Engine</h2>
+<hr class="rule">
+<p class="lead">Answers the question the other two take on faith: <b>can the readings underneath every prediction and every budget decision actually be trusted?</b></p>
+<div class="grow"></div>
+<div class="pills">
+<p class="pill">Fault injection</p>
+<p class="pill">Instrument health checks</p>
+<p class="pill">Instrument versus process</p>
+<p class="pill">Decision contamination</p>
+<p class="pill">Investigation agent</p>
+</div>
+</section></div></div>
+<p class="caption">33 / 56 &nbsp;·&nbsp; p3-intro</p>
+<div class="slot" id="s-p3-analogy"><div class="stage"><section id="p3-analogy" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · IN PLAIN WORDS</p>
+<h2>Broken thermometer, or sick patient?</h2>
+<p class="lead">A reading of 40°C means one of two very different things, and they call for opposite actions. Treat the patient, or replace the thermometer.</p>
+<div class="split">
+<div class="col">
+<div class="panel">
+<h3>The industrial version</h3>
+<p>A temperature channel on a pump starts climbing. Either the pump is overheating, or the sensor has drifted, come loose, frozen, or gone noisy.</p>
+<p>Both look identical in the data. One costs a maintenance crew and a shutdown. The other costs a fifteen-minute sensor swap.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<h3>The insight that makes it solvable</h3>
+<p>A broken instrument affects one channel. A sick machine affects several at once, because temperature, pressure and flow move together.</p>
+<p>So the question becomes countable: <b>how many channels went strange at the same moment?</b> One suggests the instrument, several the machine.</p>
+</div>
+</div>
+</div>
+<p class="small">A prediction model trained on sensor data cannot tell these cases apart — both look like a signal it was taught to react to.</p>
+</section></div></div>
+<p class="caption">34 / 56 &nbsp;·&nbsp; p3-analogy</p>
+<div class="slot" id="s-p3-data"><div class="stage"><section id="p3-data" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · THE DATA</p>
+<h2>A chemical plant simulation</h2>
+<div class="split">
+<div class="col">
+<h3>What is in it</h3>
+<p>A long-established chemical process simulation used widely in fault-detection research. It records 52 variables — temperatures, pressures, flows, valve positions — across 500 simulation runs, with 20 documented process faults that can be switched on partway through.</p>
+<h3>Why it fits</h3>
+<p>Because it is a simulation, it is known exactly when a fault starts and what kind it is. That gives a clean reference point for testing whether a method correctly separates one cause from another.</p>
+</div>
+<div class="col">
+<div class="flag">
+<h3>The problem, found by reading the documentation</h3>
+<p>Not one of its 20 documented faults is a sensor fault. Every one is a fault in the process itself — a valve, a reaction, a feed. There is no instrument failure anywhere in the dataset to learn from.</p>
+<p>A second public dataset, a real oil-well monitoring benchmark, was checked for the same reason. Its ten labelled event types are all process events too. Also no sensor faults.</p>
+</div>
+</div>
+</div>
+<p class="footer">The second dataset remains in the project's register, verified and unused, rather than quietly dropped</p>
+</section></div></div>
+<p class="caption">35 / 56 &nbsp;·&nbsp; p3-data</p>
+<div class="slot" id="s-p3-data2"><div class="stage"><section id="p3-data2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · THE DATA, CONTINUED</p>
+<h2>What that forced</h2>
+<p class="lead">With no real sensor faults available anywhere, they had to be created.</p>
+<div class="pills">
+<p class="pill">constant offset</p>
+<p class="pill">slow drift</p>
+<p class="pill">frozen value</p>
+<p class="pill">dropout</p>
+<p class="pill">increased noise</p>
+</div>
+<div class="flag">
+<h3>And why it is stated on every single result</h3>
+<p>Each of those five was added deliberately on top of otherwise clean signals. That means every instrument-fault result in this project measures performance against <b>a known, injected fault model</b> — not against naturally occurring instrument failures.</p>
+<p>That sentence is attached to every such result, rather than mentioned once in a methods section and forgotten. The process-fault side of every comparison, by contrast, uses the dataset's own real documented faults.</p>
+</div>
+<p class="footer">Injected faults are a stated limitation of this project, not a hidden assumption · Sensor Integrity Engine</p>
+</section></div></div>
+<p class="caption">36 / 56 &nbsp;·&nbsp; p3-data2</p>
+<div class="slot" id="s-p3-process-a"><div class="stage"><section id="p3-process-a" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · PROCESS, STAGES 1–2</p>
+<h2>Check each sensor, then ask who is at fault</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">01</p>
+<div class="stepbody">
+<h3>Five ways a sensor lies, and a test for each</h3>
+<p>A reading can sit at a constant offset, drift slowly, freeze on its last value, drop out entirely, or become noisy. Each was deliberately injected into clean plant signals, and a matching detector was built. On clean synthetic noise all five detectors scored perfectly. On real plant channels only three did.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">02</p>
+<div class="stepbody">
+<h3>Count how many channels went strange at once</h3>
+<p>One channel misbehaving alone points at the instrument. Several moving together points at the machine. Applied to real data the separation is wide and unambiguous: a clean run scores zero, a single injected sensor fault scores one, and five real process faults score three or four — every time.</p>
+</div>
+</div>
+</div>
+<div class="pills">
+<p class="pill">constant offset</p>
+<p class="pill">slow drift</p>
+<p class="pill">frozen value</p>
+<p class="pill">dropout</p>
+<p class="pill">increased noise</p>
+</div>
+<p class="footer">Stages 1–2 of 5 · the five injected fault types above · Sensor Integrity Engine</p>
+</section></div></div>
+<p class="caption">37 / 56 &nbsp;·&nbsp; p3-process-a</p>
+<div class="slot" id="s-p3-process-a2"><div class="stage"><section id="p3-process-a2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · WHAT REAL DATA BROKE</p>
+<h2>Two failures found by running it for real</h2>
+<div class="split">
+<div class="col">
+<div class="flag">
+<h3>Why two detectors failed</h3>
+<p>Drift and noise-increase raised false alarms on genuinely healthy channels, because real plant signals wander on their own — control loops adjust, conditions shift. A fixed comparison cannot tell that apart from a fault.</p>
+<p>Two alternative fixes were tried and neither worked: the wandering is in the process, not the method. Reported as a standing limitation rather than tuned away.</p>
+</div>
+</div>
+<div class="col">
+<div class="flag">
+<h3>A design that failed outright</h3>
+<p>The channel-counting method was first built using all five detectors. It did not work at all: a clean run and a single injected fault both scored four channels out of five, because the two unreliable detectors fired everywhere.</p>
+<p>Rebuilding it to count only the three trustworthy detectors produced the clean separation — at the documented cost that noisy-sensor faults are now invisible to it.</p>
+</div>
+</div>
+</div>
+<p class="footer">Both failures were found against real plant channels, not synthetic test signals · Sensor Integrity Engine</p>
+</section></div></div>
+<p class="caption">38 / 56 &nbsp;·&nbsp; p3-process-a2</p>
+<div class="slot" id="s-p3-process-b"><div class="stage"><section id="p3-process-b" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · PROCESS, STAGES 3–5</p>
+<h2>Measure how far a bad reading travels</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">03</p>
+<div class="stepbody">
+<h3>Build a decision that does not know sensors can lie, then lie to it</h3>
+<p>A small model was trained to judge "is this machine in trouble?" from sensor readings — deliberately naive about instrument trust, exactly like a real monitoring system. Then faults were injected into its inputs and the change in its verdict was measured. Two directions matter: does a bad sensor raise a false alarm, and can a bad sensor hide a fault that is genuinely happening?</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">04</p>
+<div class="stepbody">
+<h3>Investigate a flagged instrument and write up the evidence</h3>
+<p>An agent gathers all three earlier verdicts for a channel — its health check, its instrument-versus-process ruling, and its measured effect on decisions — and writes a plain-language explanation. The caveats are read from the earlier measurements at the time of writing, not typed by hand, so the report cannot drift out of step with the evidence.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">05</p>
+<div class="stepbody">
+<h3>Produce the audit across every case</h3>
+<p>The final report covers all 30 evaluated cases, with a summary checked against the underlying measurements each time it runs. Three independent counts must match the earlier phases exactly, or the report refuses to build.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 3–5 of 5 · Sensor Integrity Engine</p>
+</section></div></div>
+<p class="caption">39 / 56 &nbsp;·&nbsp; p3-process-b</p>
+<div class="slot" id="s-p3-process-b2"><div class="stage"><section id="p3-process-b2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · PROCESS, STAGE 3 IN CLOSE-UP</p>
+<h2>Two measurement mistakes</h2>
+<div class="cards">
+<div class="card">
+<p class="tagline">MISTAKE 01</p>
+<p>Raw accuracy came out at 72.5%, which means nothing here: 77% of the cases were of one type, so always guessing that type would have scored higher. Switched to balanced accuracy, which accounts for the imbalance: 0.790.</p>
+</div>
+<div class="card">
+<p class="tagline">MISTAKE 02</p>
+<p>The test for "did the bad sensor change the decision" first demanded the verdict flip outright. Most real cases moved the verdict substantially without crossing the line, so the test was changed to measure movement.</p>
+</div>
+</div>
+<div class="flag">
+<h3>Both were about choosing the right measure, not fixing code</h3>
+<p>Neither mistake was a bug. In both cases the code did exactly what it was told, and what it was told to measure was the wrong thing — flattering in the first case, too strict in the second. Catching that requires asking what the number would mean if it came out well.</p>
+</div>
+<p class="footer">Stage 3 of 5 · both corrections recorded in the project's decision log · Sensor Integrity Engine</p>
+</section></div></div>
+<p class="caption">40 / 56 &nbsp;·&nbsp; p3-process-b2</p>
+<div class="slot" id="s-p3-results"><div class="stage"><section id="p3-results" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · WHAT CAME OUT</p>
+<h2>Measured results</h2>
+<table>
+<tr><th width="34%">What was measured</th><th width="24%">Result</th><th width="42%">How to read it</th></tr>
+<tr><td><b>Sensor fault detection</b><br>on real plant channels</td><td class="mono">3 of 5 reliable</td><td>Offset, frozen and dropped readings: all caught, no false alarms. Drift and noise: unreliable.</td></tr>
+<tr><td><b>Instrument versus machine</b><br>real test cases</td><td class="mono">20 / 20 and 5 / 5</td><td>Injected instrument faults, genuine process faults and a clean run all called correctly.</td></tr>
+<tr><td><b>Does a bad sensor raise a false alarm?</b></td><td class="mono">87% of cases</td><td>For offset, drift and noise, the decision moved toward "fault" when nothing was wrong.</td></tr>
+<tr><td><b>Can a bad sensor hide a real fault?</b></td><td class="mono">6.4% overall</td><td>Of 125 combinations, 8 flipped a correct "fault" back to "all clear". All from one cause.</td></tr>
+<tr><td><b>Masking, broken down</b></td><td class="mono">20% · 12% · 0%</td><td>Frozen sensors hid a real fault one time in five. Dropped-out, one in eight. Others never.</td></tr>
+<tr><td><b>Audit report consistency</b></td><td class="mono">3 / 3 counts match</td><td>Every summary figure is re-checked against the original measurements on each run.</td></tr>
+</table>
+<p class="footer">Instrument faults are injected by construction, never naturally occurring — stated on every row above · 46 tests passing</p>
+</section></div></div>
+<p class="caption">41 / 56 &nbsp;·&nbsp; p3-results</p>
+<div class="slot" id="s-p3-finding"><div class="stage"><section id="p3-finding" class="accent" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · THE HEADLINE FINDING</p>
+<h2>The dangerous sensor fault is the quiet one</h2>
+<div class="split">
+<div class="col">
+<div class="card">
+<h3>Faults that add something</h3>
+<p><b>An offset, a drift, added noise.</b></p>
+<p>These can only ever make a channel look <i>more</i> abnormal than it is. They cause false alarms — expensive, annoying, visible.</p>
+<p>In 125 tested combinations they hid a genuine fault <b>zero times</b>. Not once.</p>
+</div>
+</div>
+<div class="col">
+<div class="card">
+<h3>Faults that take something away</h3>
+<p><b>A frozen reading, a dropped-out channel.</b></p>
+<p>These remove information. A frozen sensor reporting a normal-looking value looks exactly like a healthy machine.</p>
+<p>They hid a genuine, already-happening fault in <b>one case in five</b> and <b>one in eight</b> respectively.</p>
+</div>
+</div>
+</div>
+<div class="grow"></div>
+<p class="lead">Most monitoring alarms on readings that go out of range — which catches the harmless category and misses the dangerous one entirely. A sensor stuck at a perfectly reasonable number never trips a limit alarm, and it is the one that can let a failure through unseen.</p>
+</section></div></div>
+<p class="caption">42 / 56 &nbsp;·&nbsp; p3-finding</p>
+<p class="divider">How the three systems connect without depending on each other.</p>
+<div class="slot" id="s-together-chain"><div class="stage"><section id="together-chain" data-transition="fade">
+<p class="eyebrow">THE THREE TOGETHER</p>
+<h2>One decision, passed down a chain</h2>
+<div class="split">
+<div class="col">
+<div class="panel">
+<p class="tagline">STEP 1 · PREDICT</p>
+<h3>Asset Intelligence Platform</h3>
+<p>Reads the sensor history. Produces a failure risk and a time window for each machine, with the evidence it relied on attached.</p>
+<p class="small"><b>Hands over:</b> a per-machine risk file, and a record of which signals and documents drove each recommendation.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<p class="tagline">STEP 2 · PRICE</p>
+<h3>Asset Economics Engine</h3>
+<p>Turns each risk into money — what it costs to act, and what it costs to be wrong in either direction. Picks the affordable combination that removes the most expected loss.</p>
+<p class="small"><b>Hands over:</b> a funded repair list, with the reasoning for every inclusion and exclusion.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<p class="tagline">STEP 3 · AUDIT</p>
+<h3>Sensor Integrity Engine</h3>
+<p>Goes back to the readings underneath and asks whether they were trustworthy — and whether any decision above was changed by an instrument rather than a machine.</p>
+<p class="small"><b>Hands over:</b> a per-sensor verdict and a list of decisions that may have been contaminated.</p>
+</div>
+</div>
+</div>
+</section></div></div>
+<p class="caption">43 / 56 &nbsp;·&nbsp; together-chain</p>
+<div class="slot" id="s-together-chain2"><div class="stage"><section id="together-chain2" class="has-footer" data-transition="fade">
+<p class="eyebrow">THE THREE TOGETHER · THE ORDERING</p>
+<h2>Why the audit is last, not first</h2>
+<p class="lead">The obvious instinct is to validate the sensors before trusting anything built on them.</p>
+<div class="flag">
+<h3>But "how wrong is this reading" is unanswerable in isolation</h3>
+<p>You cannot measure how much a bad sensor matters until something downstream is actually depending on it. The contamination test only has meaning once there is a real decision to contaminate.</p>
+</div>
+<div class="panel">
+<h3>So the third system is built against the kind of decision the first two produce</h3>
+<p>It takes a decision of exactly that shape, corrupts the readings underneath it, and reports how far the false reading travels. That is a measurement, not an assertion — and it is only possible in this order.</p>
+</div>
+<p class="footer">Each system still runs entirely alone; the ordering is about what can be measured, not about dependencies</p>
+</section></div></div>
+<p class="caption">44 / 56 &nbsp;·&nbsp; together-chain2</p>
+<div class="slot" id="s-together-contract"><div class="stage"><section id="together-contract" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">THE THREE TOGETHER · ARCHITECTURE</p>
+<h2>Connected by two files, not by code</h2>
+<div class="split">
+<div class="col">
+<h3>The rule</h3>
+<p>No project imports another. None lists another as a dependency. There is no shared library, no copied helper, no code reaching into a neighbour's folder.</p>
+<p>They communicate only by writing two plain files to disk, read in one direction, through a single adapter. Neither downstream system requires either file to exist — each ships its own fallback so it runs entirely alone.</p>
+</div>
+<div class="col">
+<h3>Why build it that way</h3>
+<p>Because each system has to be defensible on its own. A reviewer can clone any one of the three, run it, and judge it without the other two present.</p>
+<p>It also mirrors reality: organisations buy these capabilities separately, from different vendors, at different times.</p>
+</div>
+</div>
+<p class="footer">Enforced automatically — a check on every commit rejects any import across the three projects</p>
+</section></div></div>
+<p class="caption">45 / 56 &nbsp;·&nbsp; together-contract</p>
+<div class="slot" id="s-together-contract2"><div class="stage"><section id="together-contract2" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">THE THREE TOGETHER · THE TWO FILE CONTRACTS</p>
+<h2>What actually crosses the boundary</h2>
+<div class="split">
+<div class="col">
+<div class="panel">
+<p class="tagline">FILE ONE</p>
+<h3><span class="mono">risk export</span></h3>
+<p>Per-machine failure risk. Written by the prediction platform, optionally read by the economics engine as one input among several.</p>
+</div>
+</div>
+<div class="col">
+<div class="panel">
+<p class="tagline">FILE TWO</p>
+<h3><span class="mono">decision lineage</span></h3>
+<p>Which signal, feature and document evidence a recommendation used. Read by the integrity engine to trace contamination to a decision.</p>
+</div>
+</div>
+</div>
+<div class="flag">
+<h3>The field that makes the whole thing honest</h3>
+<p>Each lineage record carries a field for sensor trust. The prediction platform sets it to the literal word <b class="mono">unaudited</b> — always, by rule, never computed. It is a system declining to assert something it has no way to know, and it is the precise hook the third system exists to fill.</p>
+</div>
+<p class="footer">Both file formats are frozen and versioned; either side can be rebuilt without touching the other</p>
+</section></div></div>
+<p class="caption">46 / 56 &nbsp;·&nbsp; together-contract2</p>
+<p class="divider">The findings that transfer, and where to apply each one.</p>
+<div class="slot" id="s-findings-top"><div class="stage"><section id="findings-top" class="has-footer" data-transition="fade">
+<p class="eyebrow">KEY FINDINGS</p>
+<h2>Six findings that transfer</h2>
+<table>
+<tr><th width="30%">Finding</th><th width="34%">The evidence behind it</th><th width="36%">What to do with it</th></tr>
+<tr><td><b>1. Prevention is priced by the emergency premium</b></td><td>On parts cost alone, zero of 95 machines were worth fixing early</td><td>Establish what unplanned work really costs before building any case.</td></tr>
+<tr><td><b>2. The dangerous sensor fault is the silent one</b></td><td>Frozen and dropped channels hid real faults 20% and 12% of the time</td><td>Alarm on "has this stopped changing?", not just on range.</td></tr>
+<tr><td><b>3. On small data, the simpler model wins</b></td><td>Conventional 17.6 cycles error; neural network 18.0, same data</td><td>Make the complex model beat the simple baseline before adopting it.</td></tr>
+<tr><td><b>4. A perfect score means a broken test</b></td><td>Retrieval scored 100% until the test covered the whole library</td><td>Treat any perfect metric as an open defect until the test is checked.</td></tr>
+<tr><td><b>5. Both directions of being wrong must be priced</b></td><td>Over-investing cost €12,962 a machine against €5,180 for under</td><td>Report the cost of acting needlessly beside the cost of not acting.</td></tr>
+<tr><td><b>6. Detectors tuned on clean data break on real data</b></td><td>Five of five passed on synthetic signals; three survived real data</td><td>Validate thresholds on real recordings. Real processes wander.</td></tr>
+</table>
+<p class="footer">Every row is traceable to a recorded measurement, its command and the version of the code that produced it</p>
+</section></div></div>
+<p class="caption">47 / 56 &nbsp;·&nbsp; findings-top</p>
+<div class="slot" id="s-findings-apply"><div class="stage"><section id="findings-apply" class="has-footer" data-transition="fade">
+<p class="eyebrow">KEY FINDINGS · WHERE TO APPLY WHAT</p>
+<h2>Matching the method to the situation</h2>
+<table>
+<tr><th width="33%">If your situation is…</th><th width="30%">Use this</th><th width="37%">And expect this constraint</th></tr>
+<tr><td>You have full histories of machines that ran until they failed</td><td><b>Remaining-life prediction</b><br>Project 1, stages 1–4</td><td>Needs genuine run-to-failure records. Without them there is no ground truth.</td></tr>
+<tr><td>You have condition data but only a handful of recorded failures</td><td><b>Survival analysis</b><br>Project 2, stage 1</td><td>Built for this, but a few dozen events support one factor, not many.</td></tr>
+<tr><td>Everyone agrees what is risky; nobody agrees what to fund</td><td><b>Cost of being wrong</b><br>Project 2, stages 2–4</td><td>Needs a defensible emergency-cost multiplier — a finance question.</td></tr>
+<tr><td>You have expert know-how trapped in documents and people's heads</td><td><b>Retrieval with citations</b><br>Project 1, stages 5–6</td><td>Quality tracks the written material. Test on every document, not a sample.</td></tr>
+<tr><td>You suspect some alarms are instrumentation, not machinery</td><td><b>Channel-count disambiguation</b><br>Project 3, stages 1–2</td><td>Needs several related channels on one asset; one isolated sensor will not do.</td></tr>
+<tr><td>You need to know whether a bad input changed an actual decision</td><td><b>Contamination testing</b><br>Project 3, stage 3</td><td>Requires a real downstream decision to test against.</td></tr>
+</table>
+<p class="footer">Each method is independently runnable — adopting one does not require adopting the others</p>
+</section></div></div>
+<p class="caption">48 / 56 &nbsp;·&nbsp; findings-apply</p>
+<p class="divider">Two worked examples using real measured results.</p>
+<div class="slot" id="s-example-turbine"><div class="stage"><section id="example-turbine" class="has-footer" data-transition="fade">
+<p class="eyebrow">WORKED EXAMPLE ONE · REAL MEASURED FIGURES</p>
+<h2>One gearbox, through all three systems</h2>
+<table>
+<tr><th width="8%">Step</th><th width="30%">What happens</th><th width="30%">The numbers for this machine</th><th width="32%">What a manager is told</th></tr>
+<tr><td><b>1</b></td><td>Sensor behaviour becomes a health score, compared to its farm</td><td class="mono">risk 0.285<br>fleet range 0.262–0.309</td><td>Mid-pack. Fleet scores are bunched, so risk alone won't separate.</td></tr>
+<tr><td><b>2</b></td><td>The failure is priced from published industry figures</td><td class="mono">planned €230,000<br>unplanned ≈ 3×</td><td>Failing in service costs roughly three times a planned repair.</td></tr>
+<tr><td><b>3</b></td><td>The fleet sum is re-run a thousand times to give a range</td><td class="mono">fleet €494,000<br>90% range ±€76,000</td><td>Exposure is about half a million, give or take €76,000.</td></tr>
+<tr><td><b>4</b></td><td>The solver picks the affordable set that removes the most loss</td><td class="mono">average view: not funded<br>bad-case view: funded</td><td>On averages, no. On a bad-case view, yes — one of 44 funded.</td></tr>
+<tr><td><b>5</b></td><td>The decision is written up with every caveat attached</td><td class="mono">1 of 95 sections<br>195,000-character report</td><td>Why it was funded, the cost either way, and what is unsure.</td></tr>
+<tr><td><b>6</b></td><td>The readings underneath are audited for instrument faults</td><td class="mono">frozen-sensor masking<br>risk 1 in 5</td><td>Had that channel frozen instead, a 1-in-5 chance of hiding it.</td></tr>
+</table>
+<p class="footer">Steps 1–5 are real recorded outputs; step 6 applies Project 3's measured rate from a different dataset</p>
+</section></div></div>
+<p class="caption">49 / 56 &nbsp;·&nbsp; example-turbine</p>
+<div class="slot" id="s-example-sensor"><div class="stage"><section id="example-sensor" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">WORKED EXAMPLE TWO · HOW A SENSOR HIDES A FAULT</p>
+<h2>The failure nobody sees</h2>
+<div class="split">
+<div class="col">
+<h3>What happens without the audit</h3>
+<p><b>Day 1.</b> A temperature channel on a gearbox stops updating. It holds its last value — 62°C. Perfectly normal. No alarm, because nothing is out of range.</p>
+<p><b>Day 9.</b> The gearbox genuinely begins to fail. Real temperature is climbing. The channel still reports 62°C.</p>
+<p><b>Day 23.</b> The monitoring model, reading a healthy 62°C, keeps reporting the machine as fine. The budget system never even considers it.</p>
+<p><b>Day 31.</b> It fails in service. Cost: roughly three times the planned repair, plus lost production.</p>
+</div>
+<div class="col">
+<div class="panel">
+<h3>Why no alarm ever fired</h3>
+<p>Every threshold alarm asks the same question: <b>is this value out of range?</b> It never was. 62°C is a perfectly healthy gearbox temperature, and the channel reported it faithfully for thirty days.</p>
+<p>The reading was not wrong. It was <b>stale</b> — and nothing in a conventional monitoring system is looking for that.</p>
+</div>
+</div>
+</div>
+<p class="footer">The day-by-day narrative is illustrative; the detection counts behind it are real measurements, shown next</p>
+</section></div></div>
+<p class="caption">50 / 56 &nbsp;·&nbsp; example-sensor</p>
+<div class="slot" id="s-example-sensor2"><div class="stage"><section id="example-sensor2" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">WORKED EXAMPLE TWO · WHAT THE AUDIT CATCHES</p>
+<h2>A different question, and a countable answer</h2>
+<p class="lead">Not "is this value out of range?" but <b>"has this channel stopped moving while its neighbours have not?"</b></p>
+<table>
+<tr><th width="58%">Channels behaving abnormally at the same moment</th><th width="42%">Count</th></tr>
+<tr><td>Everything healthy</td><td class="mono">0 channels</td></tr>
+<tr><td>One instrument broken</td><td class="mono">1 channel</td></tr>
+<tr><td>The machine genuinely failing</td><td class="mono">3–4 channels</td></tr>
+</table>
+<div class="flag">
+<h3>How the same thirty days play out</h3>
+<p>On day 1 the frozen channel scores one, alone — an instrument fault, not a machine fault. The sensor is swapped that week, so the day-9 temperature rise is visible downstream and the gearbox is repaired on plan, not in service.</p>
+</div>
+<p class="footer">The three counts are the real measured separation from Project 3, reproduced on every run</p>
+</section></div></div>
+<p class="caption">51 / 56 &nbsp;·&nbsp; example-sensor2</p>
+<p class="divider">The same pattern applied outside industry, worked through in healthcare.</p>
+<div class="slot" id="s-alt-pattern"><div class="stage"><section id="alt-pattern" data-transition="fade">
+<p class="eyebrow">BEYOND INDUSTRY</p>
+<h2>None of this is really about machines</h2>
+<p class="lead">Strip out the turbines, and a pattern remains that appears almost anywhere.</p>
+<div class="cards">
+<div class="card">
+<p class="tagline">INGREDIENT 1</p>
+<h3>Something that degrades</h3>
+<p>A machine, a patient, a server, a loan book, a bridge. Its condition changes gradually, and partly observably.</p>
+</div>
+<div class="card">
+<p class="tagline">INGREDIENT 2</p>
+<h3>Not enough capacity</h3>
+<p>Money, beds, engineers, inspectors. Acting on one thing is implicitly a decision not to act on another.</p>
+</div>
+<div class="card">
+<p class="tagline">INGREDIENT 3</p>
+<h3>Instruments that lie</h3>
+<p>Every observation arrives through something that can drift, detach, freeze or fail, and says nothing about it.</p>
+</div>
+</div>
+<div class="grow"></div>
+<div class="flag">
+<h3>Wherever all three are present, the same questions follow</h3>
+<p>What is likely to fail, and when? · Where does intervening do the most good? · Can the measurements underneath be believed? The techniques change with the domain; the structure does not.</p>
+</div>
+</section></div></div>
+<p class="caption">52 / 56 &nbsp;·&nbsp; alt-pattern</p>
+<div class="slot" id="s-alt-table"><div class="stage"><section id="alt-table" class="has-footer" data-transition="fade">
+<p class="eyebrow">BEYOND INDUSTRY</p>
+<h2>Three questions, five other fields</h2>
+<table>
+<tr><th width="17%">Field</th><th width="21%">What degrades</th><th width="20%">The scarce resource</th><th width="42%">The instrument that can quietly lie</th></tr>
+<tr><td><b>Hospital care</b></td><td>A patient's condition over a shift</td><td>Beds and rapid-response time</td><td>A fingertip oxygen probe that has slipped off reads a plausible number</td></tr>
+<tr><td><b>Cloud services</b></td><td>Service reliability as load and code change</td><td>Engineer attention this sprint</td><td>A metrics exporter that silently stopped looks like a service with no errors</td></tr>
+<tr><td><b>Vehicle fleets</b></td><td>Brakes and batteries across hundreds of vehicles</td><td>Workshop bays and parts budget</td><td>A telematics unit that lost connection reports the last good state</td></tr>
+<tr><td><b>Electricity networks</b></td><td>Transformers ageing over decades</td><td>Annual capital replacement</td><td>A substation meter stuck on its last reading hides a rising load</td></tr>
+<tr><td><b>Lending portfolios</b></td><td>A borrower's ability to repay</td><td>Capital set aside; collections</td><td>A stale feed makes a deteriorating borrower look unchanged</td></tr>
+</table>
+<p class="lead">In every row, the third column is the one most organisations have never measured.</p>
+<p class="footer">The next two slides work the first row through in full</p>
+</section></div></div>
+<p class="caption">53 / 56 &nbsp;·&nbsp; alt-table</p>
+<div class="slot" id="s-alt-worked-1"><div class="stage"><section id="alt-worked-1" class="has-footer" data-transition="fade">
+<p class="eyebrow">HOSPITAL WARD · 40 BEDS, ONE NIGHT TEAM, VITALS EVERY 15 MIN · PART 1 OF 2</p>
+<h2>Which patient needs attention tonight</h2>
+<table>
+<tr><th width="24%">Industrial version</th><th width="38%">Hospital version</th><th width="38%">Why the mapping holds</th></tr>
+<tr><td>Remaining useful life, in running cycles</td><td>Hours until this patient is likely to need escalation</td><td>Both answer "how long have I got?" in the unit that matters operationally.</td></tr>
+<tr><td>Drop sensors that never move</td><td>Drop fields charted once on admission and never updated</td><td>A value that never changes carries no information about change.</td></tr>
+<tr><td>Trend and variability, not single readings</td><td>Breathing rate climbing steadily over six hours, not one high reading</td><td>The direction of travel is the signal; one odd reading is often noise.</td></tr>
+<tr><td>Beat the cheap baselines</td><td>Beat the early-warning score the ward already uses</td><td>A new model must beat the cheap thing already in place to be worth adopting.</td></tr>
+<tr><td>Cite the maintenance manual in the work order</td><td>Cite the escalation protocol in the alert</td><td>An unexplained alert gets ignored; a quoted protocol can be checked.</td></tr>
+<tr><td>No work order is approved without a human</td><td>No escalation happens without a clinician</td><td>Identical rule: the system evidences the decision, a qualified person makes it.</td></tr>
+</table>
+<p class="footer">Illustrative mapping, not a measured result — a real clinical system needs prospective validation and governance</p>
+</section></div></div>
+<p class="caption">54 / 56 &nbsp;·&nbsp; alt-worked-1</p>
+<div class="slot" id="s-alt-worked-2"><div class="stage"><section id="alt-worked-2" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">WORKED EXAMPLE · HOSPITAL WARD · PART 2 OF 2</p>
+<h2>Pricing it, auditing the monitor</h2>
+<div class="split">
+<div class="col">
+<h3>Price: one team, twelve candidates</h3>
+<p>The scarce resource is the team's hour, not money. One review means another is skipped.</p>
+<p><b>Under-responding:</b> deterioration to intensive care, and a far longer stay behind it.</p>
+<p><b>Over-responding:</b> the team is pulled from someone sicker, and alerts get ignored.</p>
+<p>Pick the reviews that remove the most expected harm — a severity ranking alone cannot.</p>
+</div>
+<div class="col">
+<div class="flag">
+<h3>Audit: the probe that slipped off</h3>
+<p>A fingertip oxygen probe works loose. It holds its last value, 97%.</p>
+<p><b>Apply the channel count.</b> Oxygen stops varying while heart rate, breathing and blood pressure keep moving — an instrument fault.</p>
+<p>The reverse — several vitals shifting together — is the patient genuinely deteriorating.</p>
+<p><b>The main finding transfers:</b> a steady, healthy 97% is more dangerous than obvious nonsense — no threshold alarm will question it.</p>
+</div>
+</div>
+</div>
+<p class="footer">Illustrative mapping, not a measured result · the masking asymmetry was measured on industrial, not clinical, data</p>
+</section></div></div>
+<p class="caption">55 / 56 &nbsp;·&nbsp; alt-worked-2</p>
+<div class="slot" id="s-close"><div class="stage"><section id="close" class="dark" data-transition="fade">
+<p class="eyebrow">IN SUMMARY</p>
+<h2>What these three projects demonstrate</h2>
+<div class="split">
+<div class="col">
+<h3>Technically</h3>
+<p>Signal processing · remaining-life prediction · survival analysis on small samples · cost modelling from published data · Monte Carlo uncertainty · constraint optimisation · retrieval with citations · locally hosted language models · agent design with human approval · drift and promotion gates.</p>
+<h3>As an engineer</h3>
+<p>Fifteen phases delivered end to end on real public data. Every result reproducible from a recorded command and code version. Decisions written down with the options that were rejected and why.</p>
+</div>
+<div class="col">
+<div class="panel">
+<h3>The part that matters most</h3>
+<p>A favourable result was withdrawn because it could not be reproduced. A perfect score was investigated as a defect and fell. A central method was rebuilt after it failed on real data. A headline finding is "the data cannot settle this yet".</p>
+<p>Any of these could have been quietly smoothed over. Each is instead written down, in the same place and size as the results that worked.</p>
+<p class="small"><b>That is the actual deliverable:</b> not three systems that work, but three systems whose claims you can check.</p>
+</div>
+</div>
+</div>
+<div class="grow"></div>
+<div class="pills">
+<p class="pill">Predict</p>
+<p class="pill">Price</p>
+<p class="pill">Audit</p>
+<p class="pill">And say honestly where each one ends</p>
+</div>
+</section></div></div>
+<p class="caption">56 / 56 &nbsp;·&nbsp; close</p>
+<script>
+function fit(){
+  var s = Math.min(1, (document.documentElement.clientWidth - 64) / 1920);
+  var slots = document.querySelectorAll('.slot');
+  for (var i = 0; i < slots.length; i++) {
+    slots[i].style.width  = (1920 * s) + 'px';
+    slots[i].style.height = (1080 * s) + 'px';
+    slots[i].firstElementChild.style.transform = 'scale(' + s + ')';
+  }
+  var w = (1920 * s) + 'px';
+  var caps = document.querySelectorAll('.caption, .divider, .topbar');
+  for (var j = 0; j < caps.length; j++) caps[j].style.maxWidth = w;
+}
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

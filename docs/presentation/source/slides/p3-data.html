@@ -1,0 +1,21 @@
+<section id="p3-data" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · THE DATA</p>
+<h2>A chemical plant simulation</h2>
+<div class="split">
+<div class="col">
+<h3>What is in it</h3>
+<p>A long-established chemical process simulation used widely in fault-detection research. It records 52 variables — temperatures, pressures, flows, valve positions — across 500 simulation runs, with 20 documented process faults that can be switched on partway through.</p>
+<h3>Why it fits</h3>
+<p>Because it is a simulation, it is known exactly when a fault starts and what kind it is. That gives a clean reference point for testing whether a method correctly separates one cause from another.</p>
+</div>
+<div class="col">
+<div class="flag">
+<h3>The problem, found by reading the documentation</h3>
+<p>Not one of its 20 documented faults is a sensor fault. Every one is a fault in the process itself — a valve, a reaction, a feed. There is no instrument failure anywhere in the dataset to learn from.</p>
+<p>A second public dataset, a real oil-well monitoring benchmark, was checked for the same reason. Its ten labelled event types are all process events too. Also no sensor faults.</p>
+</div>
+</div>
+</div>
+<p class="footer">The second dataset remains in the project's register, verified and unused, rather than quietly dropped</p>
+<aside>Checking the second dataset rather than assuming is the kind of verification that prevents a false claim later. Both checks were done by reading the source documentation, not by inferring from the data.</aside>
+</section>

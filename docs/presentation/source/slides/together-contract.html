@@ -1,0 +1,18 @@
+<section id="together-contract" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">THE THREE TOGETHER · ARCHITECTURE</p>
+<h2>Connected by two files, not by code</h2>
+<div class="split">
+<div class="col">
+<h3>The rule</h3>
+<p>No project imports another. None lists another as a dependency. There is no shared library, no copied helper, no code reaching into a neighbour's folder.</p>
+<p>They communicate only by writing two plain files to disk, read in one direction, through a single adapter. Neither downstream system requires either file to exist — each ships its own fallback so it runs entirely alone.</p>
+</div>
+<div class="col">
+<h3>Why build it that way</h3>
+<p>Because each system has to be defensible on its own. A reviewer can clone any one of the three, run it, and judge it without the other two present.</p>
+<p>It also mirrors reality: organisations buy these capabilities separately, from different vendors, at different times.</p>
+</div>
+</div>
+<p class="footer">Enforced automatically — a check on every commit rejects any import across the three projects</p>
+<aside>The zero-coupling rule is not an aesthetic preference. It is what makes each repository independently reviewable, and it is enforced mechanically rather than by discipline.</aside>
+</section>

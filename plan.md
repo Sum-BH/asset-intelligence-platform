@@ -786,3 +786,60 @@ room to spare; reported honestly as the real, specific finding it is, not smooth
 "1 miss, ignore it."
 
 Full suite still green. `NUMBERS.md` updated with the real before/after figures.
+
+---
+
+## §18 — Portfolio presentation deck built and saved locally (2026-12-13)
+
+A 56-slide presentation covering all three projects (AIP, AEE, SIE) for a
+non-specialist audience, requested in plain language and in extreme detail. It
+lives in **this** repo — `docs/presentation/` — because AIP is the first project
+in the series, though the deck covers all three. Published privately as a Claude
+artifact; `docs/presentation/source/` is byte-identical to what was published
+(verified by `diff -r`, so the two cannot drift silently), and `deck.html` is a
+self-contained local copy that opens in a browser with no build step.
+
+This is a documentation artifact, not code: no module, notebook, test or
+dependency changed, and no figure was newly measured. Every measured figure on
+the slides was taken from the three repos' own `NUMBERS.md` and re-checked
+against those files while building it.
+
+**Two real figure errors were found by that check, and both were in the deck
+only — the repos' own `NUMBERS.md` were correct in both cases:**
+
+1. A slide stated the NB04 CNN's seed-to-seed spread as "15.7 to 18.7". The real
+   recorded spread (§17's own reconciliation, and the correction recorded above)
+   is **16.82, then 15.68, then 18.0** — the 18.7 upper bound was never measured
+   anywhere. Corrected on the slide to the three real values.
+2. A slide stated SIE's decision-contamination classifier "first appeared 77.6%
+   accurate". SIE's `NUMBERS.md` records **raw accuracy 0.725**, misleading on a
+   **77%-positive** imbalanced label set, with **balanced accuracy 0.790** as the
+   honest measure. The slide had conflated the class balance (77%) with an
+   accuracy figure. Corrected to state all three numbers as recorded.
+
+Both are a direct argument for the §16-style discipline of re-deriving every
+figure from `NUMBERS.md` rather than from memory or from a prior draft.
+
+**A layout constraint worth recording for anyone editing these slides:** a slide
+is 1920x1080 with 128px padding, leaving **824px of usable height**, and content
+past that is clipped silently. The first draft had **28 of 42 slides over that
+limit**, 13 of them by 170-365px. Resolved by splitting the dense slides rather
+than cutting content (42 -> 56 slides, nothing removed); all 56 now measure
+566-798px. Two genuine CSS defects were fixed in the same pass: `.footer` was
+absolutely positioned with no positioned ancestor, and `.flag`/`.panel` sibling
+paragraphs had no margin between them.
+
+Full suite still green (60 passed). No `NUMBERS.md` change — nothing was measured.
+
+**Ruff is NOT clean, and this is recorded rather than glossed over.** `ruff check .`
+reports 3 pre-existing errors — `I001` import ordering in
+`modules/m5_agentic_orchestration/src/aip_agents/graph.py` and `.../tools.py`, plus one
+`E501` (105 > 100) at `graph.py:55`. Confirmed pre-existing, not introduced here: both
+files are untouched by this change (`git status` clean for `modules/`), and the same 3
+errors appear under ruff 0.17.6 from both the Windows venv and the WSL venv, so this is
+not an environment artifact. Standing rule 4 ("ruff must be clean before any commit")
+is therefore violated by the repo's current state, independently of this docs-only
+commit; the pre-commit hook does not run ruff, so nothing blocked. Left unfixed here
+deliberately — mixing an unrelated source-code lint fix into a documentation commit
+would be worse practice than recording it as an open item. **Open item: fix these 3
+and re-verify.**

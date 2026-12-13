@@ -1,0 +1,22 @@
+<section id="example-sensor" class="dark has-footer" data-transition="fade">
+<p class="eyebrow">WORKED EXAMPLE TWO · HOW A SENSOR HIDES A FAULT</p>
+<h2>The failure nobody sees</h2>
+<div class="split">
+<div class="col">
+<h3>What happens without the audit</h3>
+<p><b>Day 1.</b> A temperature channel on a gearbox stops updating. It holds its last value — 62°C. Perfectly normal. No alarm, because nothing is out of range.</p>
+<p><b>Day 9.</b> The gearbox genuinely begins to fail. Real temperature is climbing. The channel still reports 62°C.</p>
+<p><b>Day 23.</b> The monitoring model, reading a healthy 62°C, keeps reporting the machine as fine. The budget system never even considers it.</p>
+<p><b>Day 31.</b> It fails in service. Cost: roughly three times the planned repair, plus lost production.</p>
+</div>
+<div class="col">
+<div class="panel">
+<h3>Why no alarm ever fired</h3>
+<p>Every threshold alarm asks the same question: <b>is this value out of range?</b> It never was. 62°C is a perfectly healthy gearbox temperature, and the channel reported it faithfully for thirty days.</p>
+<p>The reading was not wrong. It was <b>stale</b> — and nothing in a conventional monitoring system is looking for that.</p>
+</div>
+</div>
+</div>
+<p class="footer">The day-by-day narrative is illustrative; the detection counts behind it are real measurements, shown next</p>
+<aside>Note that the fault was not loud, not out of range, and not implausible — it was simply unchanging, which no conventional threshold alarm is designed to notice. That is the whole argument for the third project.</aside>
+</section>

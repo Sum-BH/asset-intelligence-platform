@@ -1,0 +1,22 @@
+<section id="p2-process-b" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT TWO · PROCESS, STAGES 3–4</p>
+<h2>From a single estimate to a budget</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">03</p>
+<div class="stepbody">
+<h3>Replace one number with a range</h3>
+<p>The model's parameters are estimates, so any cost built on them is an estimate too. The whole fleet calculation is re-run a thousand times, each time drawing slightly different but equally plausible parameters. The output is not "the fleet will cost €493,802" but "most likely around €494,000, realistically between €418,000 and €571,000". A thousand runs was chosen by testing: fifty thousand changed the answer by less than a tenth of a percent.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">04</p>
+<div class="stepbody">
+<h3>Let a solver pick the combination, not a ranking</h3>
+<p>Choosing which repairs to fund within a fixed budget is a classic packing problem, and a constraint solver handles it exactly. It is told the budget, each repair's cost, and each repair's expected saving, and it returns the single best affordable combination. On the risk-averse view it filled the budget to 99.9998% — picking a genuinely non-obvious set, not simply the most expensive items.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 3–4 of 5 · Asset Economics Engine</p>
+<aside>Stage 3 is the difference between a plan and a plan with error bars. Stage 4 matters because a ranked list cannot express "two cheap repairs beat one expensive one" — only a solver that sees the whole budget at once can.</aside>
+</section>

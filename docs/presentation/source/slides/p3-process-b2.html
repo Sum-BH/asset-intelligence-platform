@@ -1,0 +1,20 @@
+<section id="p3-process-b2" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT THREE · PROCESS, STAGE 3 IN CLOSE-UP</p>
+<h2>Two measurement mistakes</h2>
+<div class="cards">
+<div class="card">
+<p class="tagline">MISTAKE 01</p>
+<p>Raw accuracy came out at 72.5%, which means nothing here: 77% of the cases were of one type, so always guessing that type would have scored higher. Switched to balanced accuracy, which accounts for the imbalance: 0.790.</p>
+</div>
+<div class="card">
+<p class="tagline">MISTAKE 02</p>
+<p>The test for "did the bad sensor change the decision" first demanded the verdict flip outright. Most real cases moved the verdict substantially without crossing the line, so the test was changed to measure movement.</p>
+</div>
+</div>
+<div class="flag">
+<h3>Both were about choosing the right measure, not fixing code</h3>
+<p>Neither mistake was a bug. In both cases the code did exactly what it was told, and what it was told to measure was the wrong thing — flattering in the first case, too strict in the second. Catching that requires asking what the number would mean if it came out well.</p>
+</div>
+<p class="footer">Stage 3 of 5 · both corrections recorded in the project's decision log · Sensor Integrity Engine</p>
+<aside>The first mistake is the classic imbalanced-data trap. The second is subtler and more interesting: the test was too strict, so it was under-reporting a real effect — an error in the honest direction, corrected anyway.</aside>
+</section>

@@ -1,0 +1,15 @@
+<section id="p1-results" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · WHAT CAME OUT</p>
+<h2>Measured results</h2>
+<table>
+<tr><th width="34%">What was measured</th><th width="24%">Result</th><th width="42%">How to read it</th></tr>
+<tr><td><b>Remaining-life error</b><br>best conventional model</td><td class="mono">17.6 cycles</td><td>Average miss on engines capped at 125 cycles. Guessing the average misses by 42.</td></tr>
+<tr><td><b>Remaining-life error,</b> neural network</td><td class="mono">18.0 cycles</td><td>Slightly worse than the simpler model. Reported, not adopted.</td></tr>
+<tr><td><b>Harder data variants</b><br>four sets run</td><td class="mono">17.1 – 19.0</td><td>Accuracy held across all four. Late-prediction penalties rose on the harder two.</td></tr>
+<tr><td><b>Knowledge search</b><br>right document in top five</td><td class="mono">98.3%</td><td>Across 58 questions on all 18 documents. The one miss shared no words with its answer.</td></tr>
+<tr><td><b>Agent quality check</b><br>10 scenarios</td><td class="mono">10 / 10</td><td>Every answer cited a real document. Three correctly declined to raise any work order.</td></tr>
+<tr><td><b>Drift detection</b> on injected change</td><td class="mono">1 window</td><td>Caught an injected data shift at once, with no false alarms when stable.</td></tr>
+</table>
+<p class="footer">Every figure reproducible from the recorded command and code version · full test suite: 60 passing</p>
+<aside>If asked which number matters most, the answer is the 17.6 against 42 — the comparison, not the absolute. The 98.3% should be presented with its caveat: an 18-document library is small, so this measures that the search mechanism works, not that it would hold at enterprise scale.</aside>
+</section>

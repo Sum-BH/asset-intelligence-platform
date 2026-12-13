@@ -1,0 +1,29 @@
+<section id="p1-process-a" class="has-footer" data-transition="fade">
+<p class="eyebrow">PROJECT ONE · PROCESS, STAGES 1–3</p>
+<h2>From raw readings to a first prediction</h2>
+<div class="steps">
+<div class="step">
+<p class="stepnum">01</p>
+<div class="stepbody">
+<h3>Get the data in, and look at it before modelling anything</h3>
+<p>The raw files are loaded into a local database and charted. Several of the 21 sensors never move at all across an engine's entire life — they carry no information and are dropped. Doing this first prevents a model from finding false patterns in constants.</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">02</p>
+<div class="stepbody">
+<h3>Turn readings into features that describe wear</h3>
+<p>A single temperature reading says little. What matters is how it is moving. Each sensor becomes a small set of descriptions: its recent average, how much it varies, and which direction it is trending. This is the step that converts "a number" into "evidence of wear".</p>
+</div>
+</div>
+<div class="step">
+<p class="stepnum">03</p>
+<div class="stepbody">
+<h3>Train simple models first, and record every run</h3>
+<p>Three conventional models are trained to predict remaining life, and compared against two deliberately naive ones — always guessing the average, and drawing a straight line from the current trend. Every run is logged to an experiment tracker so results can be compared later rather than remembered.</p>
+</div>
+</div>
+</div>
+<p class="footer">Stages 1–3 of 8 · Asset Intelligence Platform</p>
+<aside>Stage 1 is the step most often skipped. Dropping the sensors that never move is not housekeeping — it removes columns that a model would otherwise fit noise to. Stage 2 is where the real thinking happens: the choice of what to measure about each sensor is the choice of what the model can possibly learn.</aside>
+</section>
