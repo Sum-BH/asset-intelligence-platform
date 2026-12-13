@@ -881,3 +881,62 @@ touched files are test modules and import order can in principle matter.
 
 No functional change: imports reordered, one local variable introduced, one config
 block added. Standing rule 4 holds again.
+
+---
+
+## §20 — NB28's `NUMBERS.md` header de-staled, and a wrong CNN figure found while doing it (2026-12-13)
+
+`NUMBERS.md` still carried a standing block saying the RAG-corpus review was
+"deliberately deferred" and that **"No claim from these rows may enter a paper,
+publication, or public write-up before that review happens."** That has been false
+since `d771e10` (2026-12-12), when all 18 documents were reviewed and approved. The
+text's real source is the `md = [...]` header template inside
+`notebooks/phase5/nb28_deploy_quickstart.py`, which re-emits the header on every run —
+so editing `NUMBERS.md` alone would have been undone by the next execution.
+
+**Fixed in both places, and verified byte-identical**: the generator's template and the
+live file's header now match character for character (1,410 bytes each, confirmed by
+`ast.literal_eval`-ing the template and diffing it against the file), so a future NB28
+run is a header no-op rather than a silent revert. The replacement states the review is
+complete, cites the commit and date, and records that the publication bar is lifted —
+it does not simply delete the rule, because the rule's resolution is itself the record.
+
+Verified rather than assumed before writing those claims: all 18 corpus docs carry
+`review_status: REVIEWED - approved as-is by Sumedh Bhalerao, 2026-12-12`, there are
+exactly 18 of them, and `d771e10` is dated 2026-12-12 with the matching message.
+
+**Two more stale items in the same generator, also fixed.** (1) The `hit@5 == 1.0`
+auto-flag note still said the eval set "covers only 12 of 18 docs" — untrue since §17
+expanded it to all 18. Reworded to state the rule itself rather than a specific, now-
+historical corpus state. (2) A warning comment was added above `REGENERATE_NUMBERS`
+recording a genuine data-loss trap: the generator emits **one** RAG-retrieval row, but
+`NUMBERS.md` deliberately holds **two** — the superseded 12-doc row kept beside the
+expanded 18-doc one, which together record a real before/after (§17). A regeneration
+would silently collapse them. This is why the header was edited surgically in place and
+NB28 was **not** re-executed. The generator's row logic is deliberately unchanged; see
+the open question below.
+
+**A real wrong figure found while reading the template.** It said the 1D-CNN's unseeded
+runs "varied 15.68-18.66", and that had propagated into `NUMBERS.md`'s RUL RMSE row.
+§16 is explicit that the three unseeded draws were **16.82, 15.68 and 18.0**, and that
+**18.66 is random_forest's FD001 RMSE** — a different model's baseline score, which §16
+cites only to say the seeded CNN is "close to random_forest's FD001 figure (18.66) but
+not better than the gradient-boosted baseline." The generator had borrowed that number
+as the CNN's own upper bound. Corrected to **15.68-18.00** in both the template and the
+file; no instance of the wrong range remains anywhere in tracked source. The
+presentation deck was already correct ("16.8, then 15.7, then 18.0"), so nothing
+downstream needed changing.
+
+The note at line 31 of `NUMBERS.md` — "eval set covers only 12 of 18 docs" — was
+checked and **deliberately left**: it sits on the superseded 12-doc row and accurately
+describes the state at that measurement. It is history, not staleness.
+
+**Verified:** full suite **60 passed** (pytest exit code 0, captured directly rather
+than through a pipe, after an `echo`-masked exit code nearly hid it — the same trap as
+§19); `ruff check .` "All checks passed!" with an unmasked exit code; NB28 still parses
+and round-trips through jupytext (8 cells); all 15 data rows and both RAG rows intact.
+No `NUMBERS.md` figure was re-measured — one was corrected to match §16.
+
+**Open question for the repo owner, not decided here:** should NB28 learn to preserve
+the superseded 12-doc row, or should `NUMBERS.md` stop being machine-regenerated now
+that it holds hand-curated history? Either is defensible; both are design calls.
