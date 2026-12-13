@@ -1,5 +1,6 @@
 """Ported from NB07-NB11 in-notebook asserts."""
 import pytest
+
 from aip_core import paths
 from aip_rag.chunking import chunk_doc, section_chunks
 from aip_rag.corpus import CorpusError, load_corpus, parse_doc

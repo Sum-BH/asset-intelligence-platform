@@ -52,7 +52,8 @@ class AgentState(TypedDict, total=False):
 
 def plan_from_rules(sig: dict, kno: dict) -> dict:
     cite = kno["hits"][0]["chunk_id"] if kno["hits"] else "none"
-    pri = 3 if sig["evidence_strength"] == "strong" else (2 if sig["evidence_strength"] == "weak" else 1)
+    strength = sig["evidence_strength"]
+    pri = 3 if strength == "strong" else (2 if strength == "weak" else 1)
     return {"action": (f"Inspect {sig['asset_id']}: health index {sig['health_index']:.2f} "
                        f"({sig['trend']}), RUL ~{sig['rul_estimate_cycles']:.0f} cycles; "
                        f"schedule before RUL minus RMSE [{cite}]"),

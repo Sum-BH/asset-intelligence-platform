@@ -1,5 +1,6 @@
 import duckdb
 import polars as pl
+
 from aip_data import cmapss, synthetic
 
 

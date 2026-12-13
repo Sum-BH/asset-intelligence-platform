@@ -57,6 +57,14 @@ exclude = ["aip_aee_sie_venv", ".venv", "dist"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+# This repo's own packages live in modules/*/src and shared/*/src, not ./src,
+# so ruff cannot infer them and would otherwise sort first-party imports into
+# the third-party block. List matches REPO_PACKAGES in scripts/check_vocab.py.
+[tool.ruff.lint.isort]
+known-first-party = [
+    "aip_core", "aip_data", "aip_signal", "aip_rag", "aip_agents", "aip_serve",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["shared", "modules"]
 addopts = "-q"

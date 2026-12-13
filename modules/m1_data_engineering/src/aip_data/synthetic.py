@@ -15,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+
 from aip_core.logging import get_logger
 
 log = get_logger("aip_data.synthetic")

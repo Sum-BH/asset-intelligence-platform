@@ -8,14 +8,15 @@ zero-row arrow tables raise inside agent runtimes (found in NB20).
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 
 import duckdb
 import numpy as np
+from pydantic import BaseModel, Field
+
 from aip_core import paths
 from aip_rag.retrieve import BM25Retriever, evidence_strength
-from pydantic import BaseModel, Field
 
 
 class SignalResult(BaseModel):

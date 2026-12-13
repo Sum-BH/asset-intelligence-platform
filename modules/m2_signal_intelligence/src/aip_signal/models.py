@@ -14,9 +14,10 @@ from dataclasses import dataclass
 
 import numpy as np
 import polars as pl
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+
 from aip_core import settings
 from aip_core.logging import get_logger
-from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 
 log = get_logger("aip_signal.models")
 

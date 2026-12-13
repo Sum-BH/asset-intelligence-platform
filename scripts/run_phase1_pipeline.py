@@ -16,6 +16,7 @@ import json
 
 import duckdb
 import requests
+
 from aip_core import git_commit, paths, settings
 from aip_core.logging import get_logger
 from aip_data import cmapss, synthetic

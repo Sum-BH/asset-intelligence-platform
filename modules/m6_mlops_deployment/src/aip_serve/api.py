@@ -10,11 +10,12 @@ import json
 import os
 from pathlib import Path
 
+from fastapi import Depends, FastAPI, Header, HTTPException
+from pydantic import BaseModel
+
 from aip_agents.scheduler import Technician, WorkOrderSpec, optimize
 from aip_agents.tools import query_knowledge, query_signals
 from aip_core import paths
-from fastapi import Depends, FastAPI, Header, HTTPException
-from pydantic import BaseModel
 
 
 class ApprovalBody(BaseModel):

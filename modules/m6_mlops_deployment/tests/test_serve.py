@@ -3,12 +3,13 @@ import json
 
 import numpy as np
 import pytest
+from fastapi.testclient import TestClient
+
 from aip_agents.tools import KnowledgeResult, SignalResult
 from aip_core import paths
 from aip_serve.api import create_app
 from aip_serve.drift import check_batch, psi
 from aip_serve.promotion import promote
-from fastapi.testclient import TestClient
 
 CORPUS = paths.data / "corpus"
 requires_corpus = pytest.mark.skipif(not CORPUS.exists(), reason="corpus not built")

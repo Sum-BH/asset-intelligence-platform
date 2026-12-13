@@ -16,6 +16,7 @@ from pathlib import Path
 
 import duckdb
 import polars as pl
+
 from aip_core.logging import get_logger
 
 log = get_logger("aip_data.cmapss")

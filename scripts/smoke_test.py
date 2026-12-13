@@ -26,8 +26,9 @@ def main() -> int:
     ok = True
 
     def imports():
-        import aip_signal  # noqa: F401
         import sklearn  # noqa: F401
+
+        import aip_signal  # noqa: F401
 
         return "core scientific stack + workspace packages import"
 
@@ -59,6 +60,7 @@ def main() -> int:
 
     def mlflow_server():
         import requests
+
         from aip_core import settings
 
         r = requests.get(settings.mlflow_tracking_uri + "/health", timeout=3)

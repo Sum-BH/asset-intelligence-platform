@@ -841,5 +841,43 @@ not an environment artifact. Standing rule 4 ("ruff must be clean before any com
 is therefore violated by the repo's current state, independently of this docs-only
 commit; the pre-commit hook does not run ruff, so nothing blocked. Left unfixed here
 deliberately — mixing an unrelated source-code lint fix into a documentation commit
-would be worse practice than recording it as an open item. **Open item: fix these 3
-and re-verify.**
+would be worse practice than recording it as an open item. **Resolved in §19, in its
+own commit.**
+
+---
+
+## §19 — Ruff restored to clean; the real cause was a missing isort config (2026-12-13)
+
+Fixes §18's open item. The three reported errors turned out to be a symptom, not the
+problem.
+
+**Root cause.** Ruff infers first-party packages from its `src` setting, which defaults
+to `./src`. This repo's packages live in `modules/*/src` and `shared/*/src`, so ruff
+could not see any of them and classified every `aip_*` import as third-party. Its `I001`
+"fix" for `aip_agents/graph.py` was therefore to merge the first-party import block into
+the third-party one — i.e. ruff was wrong and the file's hand-written grouping (stdlib /
+third-party / first-party) was right. Fixing the code to satisfy ruff would have made
+the grouping worse.
+
+**Fix.** Added `[tool.ruff.lint.isort] known-first-party` to `pyproject.toml`, listing
+the six packages — the same set as `REPO_PACKAGES["asset-intelligence-platform"]` in
+`scripts/check_vocab.py`, with a comment pointing at that correspondence so the two
+lists are kept together. `graph.py`'s I001 disappeared immediately, confirming the
+diagnosis.
+
+**It was wider than three errors, and that is worth recording.** With first-party
+detection correct, ruff found **19 errors, not 3** — 16 further `I001`s across m1, m2,
+m4, m5, m6, `scripts/run_phase1_pipeline.py` and `scripts/smoke_test.py`. Those files
+were not previously "clean"; they were passing only because ruff mis-grouped every repo
+package the same wrong way, so no file looked inconsistent. 18 were auto-fixed by
+`ruff check . --fix` (pure import reordering). The one remaining, `graph.py:55` E501
+(105 > 100), was fixed by hand by hoisting a twice-repeated `sig["evidence_strength"]`
+subscript into a local — shorter and with no behaviour change.
+
+**Verified, not assumed:** `ruff check .` reports "All checks passed!" from both the
+WSL venv and the Windows venv (ruff 0.17.6 in both, reading the same `pyproject.toml`),
+and the full suite is **60 passed** after the reordering — relevant because 7 of the
+touched files are test modules and import order can in principle matter.
+
+No functional change: imports reordered, one local variable introduced, one config
+block added. Standing rule 4 holds again.

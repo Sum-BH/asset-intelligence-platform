@@ -15,6 +15,7 @@ import json
 from dataclasses import asdict, dataclass, field
 
 import requests
+
 from aip_core import settings
 from aip_core.logging import get_logger
 

@@ -66,9 +66,9 @@ def train(
 ):
     import mlflow
     import torch
-    from aip_core import settings
     from torch.utils.data import DataLoader, TensorDataset
 
+    from aip_core import settings
     from aip_signal.models import last_cycle_matrix, nasa_score, rmse  # noqa: F401
 
     device = "cuda" if torch.cuda.is_available() else "cpu"

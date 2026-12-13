@@ -1,5 +1,6 @@
 """Ported from NB19-NB24 in-notebook asserts."""
 import pytest
+
 from aip_agents.evaluation import action_grounded, evidence_consistent, summarize
 from aip_agents.graph import WorkOrder, build_graph
 from aip_agents.scheduler import Schedule, Technician, WorkOrderSpec, optimize
