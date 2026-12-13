@@ -47,6 +47,14 @@ Denver, CO, October 2008.
 - Known limitation: only 3 run-to-failure tests exist in this dataset.
   Adequate to demonstrate a health index; not enough for statistical
   claims about generalization. See `docs/LIMITATIONS.md`.
+- **Out of scope for this repo (decided 2026-12-13, by the repo owner).** This
+  dataset is deliberately **not** consumed by any code here and will not be.
+  Bearing run-to-failure work belongs to a separate project. It stays listed in
+  this ledger because it was fetched and verified from this checkout and that
+  provenance is worth keeping, not because it is pending. Every
+  run-to-failure signal in this repo is synthetic and labelled as such. This is
+  a scope decision, not a deferral — it has no trigger condition and is not
+  waiting on anything.
 
 ## Dropped from this repo's registry
 

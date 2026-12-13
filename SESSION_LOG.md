@@ -446,7 +446,26 @@ sequence.
   Three errors in my own replacement text were caught before committing, the worst being
   the synthetic CP-SAT scale check listed under a "real C-MAPSS data" heading — exactly
   the provenance error standing rule 1 exists to prevent. `plan.md` §21.
-- **Next**: nothing pending in this repo. IMS bearing data stays parked by the user's
-  own choice. Across the program, one item remains open and belongs to the repo owner:
-  SIE's Phases 4-5 have never been run against a real LLM, and doing so would change that
-  repo's committed deliverable (see SIE's `plan.md` §12).
+- **IMS bearing data is out of scope for this repo, permanently (2026-12-13).** The repo
+  owner's decision: that work belongs to a separate project. Every status summary since §9
+  carried it as "parked" or "deferred", which implied a trigger condition that would
+  eventually fire — there is none. `docs/DATA.md` and §8 now describe it as a scope
+  decision. Nothing changes in code: no notebook ever read real IMS data, and every
+  run-to-failure signal here is synthetic and labelled so. The dataset stays in the ledger
+  (its download provenance is a real finding worth keeping) and the 1,061.9 MB in
+  gitignored `data/` is left alone — deleting it is the owner's call, not a tidy-up.
+  `plan.md` §23.
+- **The test suite was quietly littering the repo (2026-12-13).** Asked to find duplicate
+  output folders and regenerate one clean copy: there are none, and no re-run was needed.
+  But `mlruns/` held 96 artifact directories against 24 logged runs — **76 orphans**, 24 of
+  them created that same day. Cause found by measurement, not inference:
+  `test_models.py` set a temp SQLite tracking db but not the artifact root, so MLflow wrote
+  artifacts into the repo and pytest then deleted the db that referenced them — two strays
+  per run, accumulating forever. Fixed in the test only (`monkeypatch.chdir`), because in a
+  real notebook run that location is correct; a guard now fails the test if it returns, and
+  the guard was checked by disabling the fix and watching it fail. 80 orphans deleted, the
+  20 live ones kept and verified through MLflow's own client. Also corrects an earlier
+  claim made in conversation that `mlruns/` was a rival store whose deletion would lose run
+  records — it holds no run records at all. `plan.md` §24.
+- **Next**: nothing pending in this repo, and nothing pending across the program. Do not
+  raise IMS bearing data again.

@@ -183,10 +183,10 @@ short-lived presigned S3 URL. Fixed `cmapss` to
 `https://data.nasa.gov/docs/legacy/CMAPSSData.zip` and `ims_bearings` to
 `https://data.nasa.gov/docs/legacy/IMS.zip`. Both confirmed by an actual
 successful download in this checkout (§9) — C-MAPSS 12.4 MB, IMS 1061.9 MB
-(IMS ships as three `.rar` archives per test rig; not yet extracted or
-consumed by any code — no notebook reads real IMS data yet, only
-synthetic run-to-failure signals built to the same shape, so this isn't a
-blocker for anything currently in the repo).
+(IMS ships as three `.rar` archives per test rig; never extracted or
+consumed by any code — no notebook reads real IMS data, only synthetic
+run-to-failure signals built to the same shape. As of §23 that is permanent
+and deliberate, not a gap).
 
 ## §9 — First real-data execution (2026-11-30)
 
@@ -1007,3 +1007,96 @@ two that had to be kept in step by hand.
 **Verified:** NB28 executed end-to-end (exit 0) and `NUMBERS.md`'s md5 was **unchanged by
 the run** — checked before and after, not inferred from reading the code. No write path to
 the file remains anywhere in the notebook. Full suite 60 passed, ruff clean, hook clean.
+
+---
+
+## §23 — IMS bearing data is out of scope for this repo, permanently (2026-12-13)
+
+**Decided by the repo owner: the IMS bearing run-to-failure dataset will not be developed
+here. That work belongs to a separate project.**
+
+This closes what every status summary since §9 has carried as a pending item. It was
+never a blocker — no notebook has ever read real IMS data, and every run-to-failure signal
+in this repo is synthetic and labelled as such — but it was repeatedly described as
+"parked", "deferred", or "not yet consumed", which implied a trigger condition that would
+eventually fire. There is none. It is a scope decision, and the wording in `docs/DATA.md`
+and §8 now says so rather than leaving a reader to infer an unfinished task.
+
+Two things deliberately **not** done as a consequence:
+
+- The dataset stays in `docs/DATA.md`'s ledger. It was genuinely fetched and verified from
+  this checkout (1,061.9 MB, §8/§9) and that provenance is worth keeping on the record.
+  Removing it would erase a real, correct finding about NASA's download redirects.
+- The 1,061.9 MB of archives in `data/` (gitignored) are left in place. Deleting a
+  downloaded dataset is the repo owner's call to make about their own disk, not a tidy-up
+  to perform unasked, and the download is re-fetchable per `docs/DATA.md` either way.
+
+The `health_index` module and NB05/NB06 continue to reference IMS only as the *shape* their
+synthetic signals imitate, which is accurate and needs no change. `docs/LIMITATIONS.md`
+already states that every run-to-failure figure here is synthetic; that statement is now
+permanent rather than provisional.
+
+No code, test, or measured figure changes. Full suite 60 passed, ruff clean, hook clean.
+
+---
+
+## §24 — `mlruns/` was accumulating orphaned artifact dirs; the test suite was the source (2026-12-13)
+
+**Triggered by a question that turned out to have a different answer than expected.**
+Asked to find duplicate output/results folders and regenerate a single clean copy.
+There are none: each repo has exactly one working output directory
+(`data/processed/`) and one committed deliverable, AEE and SIE are spotless, and
+AIP's `data/processed/reports/` is an `nb10` → `nb11` pipeline handoff, not a second
+copy. No re-run was needed or done.
+
+**A correction to an earlier characterisation of `mlruns/`.** It had been described
+in conversation as a second MLflow store left over from an old config, and as
+something whose deletion would lose run records. Both were wrong. `mlruns/` holds no
+`meta.yaml`, no params and no metrics — nothing MLflow calls a run. It is purely the
+*artifact* half of the single SQLite store mandated by `CLAUDE.md` rule 6
+(`sqlite:///data/processed/mlflow_local.db`), which holds all 24 runs, every one
+from 2026-11-30. Standard MLflow behaviour: with a SQLite backend and no
+`--default-artifact-root`, a new experiment's artifact location resolves against the
+CWD, so artifacts land in `./mlruns/<exp>/<run>/artifacts`.
+
+**The measured state.** 96 artifact directories against 24 runs: 20 matched a live
+run, **76 were orphans referenced by nothing**, dated 2026-11-30 (46), 12-10 (4),
+12-11 (2) and 12-13 (24 — that day alone).
+
+**Root cause, tested rather than inferred.**
+`modules/m2_signal_intelligence/tests/test_models.py` passes
+`tracking_uri=sqlite:///{tmp_path}/mlflow.db` but never overrides the artifact root.
+MLflow therefore wrote the artifacts into the repo's own `mlruns/`, and pytest then
+deleted the temp tracking db — orphaning them instantly. Confirmed by counting before
+and after a single run of that one test file: 96 → 98, **two stray directories per
+run, forever**. It is the only test in any of the three repos that touches MLflow, so
+this accounts for the whole accumulation.
+
+**Fix: test-only, deliberately.** `monkeypatch.chdir(tmp_path)` keeps the artifacts
+inside the directory pytest already cleans up. No production code was changed, and
+that was the point — in a notebook run, artifacts landing in `<repo>/mlruns` beside
+the SQLite db is the intended layout, and the 20 live directories are correctly
+referenced from the db's `artifact_uri`. Changing `train_baselines` would have moved
+real artifacts for no benefit and orphaned those 20. The leak was a test-hygiene
+defect (a test writing outside its own tmp dir), not a library one.
+
+The test now snapshots `paths.root / "mlruns"` before and after and asserts equality,
+so the leak cannot return silently. **Verified the guard actually bites** rather than
+assuming it: with the `chdir` line disabled the test fails, exit code 1, naming the
+two leaked directories — the same trap as §19's masked exit codes and the tautological
+assertion caught during SIE's phase-5 work.
+
+**Cleanup.** Deleted 80 orphan directories (136.8 KB), keeping the 20 live ones —
+80 not 76 because verifying the leak and then proving the guard bites each created
+two more. Confirmed afterwards that every remaining directory maps to a live db run,
+that none of the 20 was removed, and that each still holds its `features.json`.
+
+**Post-cleanup integrity, checked through MLflow's own client, not the filesystem:**
+24 runs readable, 20 artifacts resolve, 4 do not — and those 4 were already
+dirless *before* the cleanup (the pre-cleanup scan recorded exactly "sqlite runs with
+no dir: 4"). All 4 are `cnn1d-FD001` runs, which go through `cnn_rul.py` and never
+log a `features.json` at all; only `train_baselines` does. Nothing was lost. Best run
+still queryable (`cnn1d-FD001`, RMSE 15.68 — one of the *unseeded* draws recorded in
+§16, not the seeded 18.00 figure in `NUMBERS.md`).
+
+No measured figure changed, so `NUMBERS.md` is untouched.
