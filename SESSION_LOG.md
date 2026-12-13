@@ -407,3 +407,46 @@ sequence.
   `plan.md` §6 and `docs/LIMITATIONS.md` to record the resolution and lift the standing
   "no public claim about m4 quality" block this review existed to gate. This was the
   last open item across the entire three-repo program.
+- **Presentation deck, plus three honesty fixes to the repo's own documentation
+  (2026-12-13).** Built a 56-slide deck covering all three projects for a non-specialist
+  audience and saved it locally at `docs/presentation/` (`deck.html` is self-contained —
+  open it directly; `speaker-notes.md` and `source/` alongside). 28 of the original 42
+  slides overflowed the 824px usable slide height; on the user's instruction the dense
+  ones were split rather than trimmed, so nothing they asked for was cut. Two real CSS
+  defects fixed on the way (`.footer` absolutely positioned with no positioned ancestor;
+  `.flag`/`.panel` siblings with no paragraph gap), and two wrong figures caught in my
+  own slides by re-deriving every number from the three `NUMBERS.md` files — a CNN seed
+  spread upper bound that was never measured, and an "accuracy" that was really a class
+  balance. `plan.md` §18.
+- **Ruff restored to genuinely clean (2026-12-13).** Three pre-existing errors turned out
+  to be a symptom: ruff could not see `aip_*` as first-party (packages live in
+  `modules/*/src`, not `./src`), so its own proposed fix for `graph.py` was *wrong* and
+  the hand-written grouping was right. One `[tool.ruff.lint.isort] known-first-party`
+  block fixed it — and expanded the finding from 3 errors to 19, the other 16 having been
+  masked by consistent mis-grouping. `plan.md` §19.
+- **NB28's `NUMBERS.md` header de-staled, and a wrong figure found doing it
+  (2026-12-13).** The file still said the RAG review was deferred and barred its rows
+  from any publication — false since `d771e10`. Fixed at the source (the generator's
+  template) and verified byte-identical to the live file, so a future run is a no-op.
+  While reading the template, found the 1D-CNN's unseeded range given as "15.68-18.66",
+  where **18.66 is random_forest's FD003 figure** — another model's score borrowed as the
+  CNN's own upper bound. Corrected to 15.68-18.00. `plan.md` §20.
+- **`NUMBERS.md` is no longer machine-regenerated (2026-12-13).** The user's decision,
+  closing §20's open question. Running the replacement *measured* the trap rather than
+  arguing it: the generator reaches 14 figures while the file holds 15 rows, so one run
+  of the old code — every artifact present — would have deleted the curated superseded
+  RAG row. NB28 now reports instead of writing, with deliberately no flag to turn writing
+  back on; `NUMBERS.md`'s md5 was verified unchanged by a real end-to-end run.
+  `plan.md` §22.
+- **README said the opposite of the truth (2026-12-13).** Asked how to present these
+  projects, checked what a visitor reads first: this repo's status section said
+  *"Rebuilding. No figure has been measured on real data in this repo yet."* There are 15
+  measured rows. `docs/research/REPRODUCE.md` opened with the same claim. Both rewritten
+  around what was actually built, including that the CNN **does not** beat the baseline.
+  Three errors in my own replacement text were caught before committing, the worst being
+  the synthetic CP-SAT scale check listed under a "real C-MAPSS data" heading — exactly
+  the provenance error standing rule 1 exists to prevent. `plan.md` §21.
+- **Next**: nothing pending in this repo. IMS bearing data stays parked by the user's
+  own choice. Across the program, one item remains open and belongs to the repo owner:
+  SIE's Phases 4-5 have never been run against a real LLM, and doing so would change that
+  repo's committed deliverable (see SIE's `plan.md` §12).

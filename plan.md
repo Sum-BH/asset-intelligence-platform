@@ -937,9 +937,10 @@ than through a pipe, after an `echo`-masked exit code nearly hid it — the same
 and round-trips through jupytext (8 cells); all 15 data rows and both RAG rows intact.
 No `NUMBERS.md` figure was re-measured — one was corrected to match §16.
 
-**Open question for the repo owner, not decided here:** should NB28 learn to preserve
-the superseded 12-doc row, or should `NUMBERS.md` stop being machine-regenerated now
-that it holds hand-curated history? Either is defensible; both are design calls.
+**Open question raised for the repo owner, not decided here:** should NB28 learn to
+preserve the superseded 12-doc row, or should `NUMBERS.md` stop being machine-regenerated
+now that it holds hand-curated history? Either was defensible; both were design calls.
+**Answered in §22** — the repo owner chose to stop regenerating it.
 
 ---
 
