@@ -71,3 +71,7 @@ addopts = "-q"
 
 [tool.ruff.lint.per-file-ignores]
 "notebooks/**" = ["E402", "B018", "F401", "E501", "I001", "E701", "E702", "B007", "B905", "E731", "F821", "E401", "F404", "F541"]
+# Embeds the deck's viewer CSS and JS as verbatim string literals. They are
+# inlined into deck.html byte-for-byte, so reflowing them to satisfy a Python
+# line-length rule would change generated output for no benefit.
+"docs/presentation/build_deck.py" = ["E501"]

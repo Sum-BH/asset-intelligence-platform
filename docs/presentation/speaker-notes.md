@@ -39,7 +39,7 @@ Read across one row at a time rather than down the columns. The important struct
 
 **7. The scale of it** (`exec-scale`)
 
-The final figure on the second row is the one to pause on. Plenty of portfolio projects quietly report numbers from synthetic data. Here every number carries a label saying whether it came from real public data or from a synthetic test, and the synthetic ones are never presented as evidence of accuracy.
+The final figure on the second row is the one to pause on. Plenty of portfolio projects quietly report numbers from synthetic data. Here every number carries a label saying whether it came from real public data or from a synthetic test, and the synthetic ones are never presented as evidence of accuracy. Two of the 46 measured figures are marked superseded and kept rather than deleted — the earlier value stays visible beside the one that replaced it. If asked why the count is not smaller, that is the answer.
 
 **8. Built to be checked** (`exec-principle`)
 

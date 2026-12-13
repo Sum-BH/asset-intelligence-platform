@@ -467,5 +467,20 @@ sequence.
   20 live ones kept and verified through MLflow's own client. Also corrects an earlier
   claim made in conversation that `mlruns/` was a rival store whose deletion would lose run
   records — it holds no run records at all. `plan.md` §24.
+- **The deck had drifted from the repos (2026-12-13).** Asked what was done and what was
+  pending, and re-audited instead of repeating the previous answer. Everything inside the
+  three repos is finished — but the presentation deck, committed five commits earlier, had
+  four wrong figures and one stale statement. Two of the four (decision records, measured
+  figures) were **wrong when written**, not merely stale, so the deck README's claim that
+  every figure was checked at build time did not hold; that sentence now says what actually
+  happened. The stale statement described the unused bearing dataset as a deferral, which
+  §23 had already made permanent everywhere except here. Each corrected figure was
+  re-derived from the repos: 184 tests, 18 decision records, 46 measured figures.
+  Also closed a tooling gap the README had been promising: `build_deck.py` and
+  `measure_slides.py` are now committed. The build script was proved by round-trip — it
+  reproduced the committed `deck.html` byte-identically before being used to make a new
+  one — and the height checker caught my own reworded paragraph pushing a slide from 768px
+  to 810px, which was then tightened back to 768. Both the committed copy and the
+  published artifact were updated. `plan.md` §25.
 - **Next**: nothing pending in this repo, and nothing pending across the program. Do not
   raise IMS bearing data again.

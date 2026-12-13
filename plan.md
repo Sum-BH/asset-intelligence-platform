@@ -1100,3 +1100,75 @@ still queryable (`cnn1d-FD001`, RMSE 15.68 — one of the *unseeded* draws recor
 §16, not the seeded 18.00 figure in `NUMBERS.md`).
 
 No measured figure changed, so `NUMBERS.md` is untouched.
+
+---
+
+## §25 — The deck had drifted from the repos; four figures were wrong (2026-12-13)
+
+**Triggered by re-auditing rather than re-asserting.** Asked what was done and
+what was pending, and checked instead of repeating the previous answer. Everything
+*inside* the three repos is genuinely finished — all clean and in sync, every
+`SESSION_LOG.md` "Next" line reads nothing pending, every open question in the three
+`plan.md` files closed. But the presentation deck, committed as `3c0c38c` with five
+commits landing after it, had drifted from the repos it describes. It is the one
+artefact an outside reader actually opens, so a wrong figure there costs more than a
+wrong figure in a source file.
+
+**Four wrong figures, each re-derived from the repos rather than from memory.**
+
+| Slide | Said | Now | Why |
+|---|---|---|---|
+| `exec-scale` | 182 tests | **184** | AIP 60 + AEE 76 + SIE **48**. SIE gained two tests in `09c6989` (pinning narrative embedding). Genuinely stale. |
+| `exec-scale` | 19 decision records | **18** | AIP 5 + AEE 6 + SIE 7, excluding each repo's `000-template.md` — a template records no decision. 21 files exist in all. 19 matched neither count, and no ADR was added after the deck commit, so this was **wrong when written**. |
+| `exec-scale` | 40 measured figures | **46** | `NUMBERS.md` data rows: AIP 15 + AEE 19 + SIE 12, matching both READMEs. Also **wrong when written**. |
+| `p3-results` footer | 46 tests passing | **48** | Same SIE change; §14 of SIE's `plan.md` records "48 passed". |
+
+Two of those were never right, which means the deck README's claim that every figure
+"was checked against that file when the deck was built" did not hold. That sentence
+is now replaced by what actually happened, plus an instruction to re-derive a figure
+from its source repo rather than copy it from another slide.
+
+**A stale statement, not just a stale number.** `p1-honest` described the unused IMS
+bearing dataset as "deliberately not used, to avoid widening scope **before the other
+two systems existed**" — a deferral with a trigger condition that has since passed.
+§23 made that a permanent scope decision. The slide now says so. This is the same
+implication already corrected in `docs/DATA.md` and §8; the deck was simply missed at
+the time. `exec-scale`'s "4 public datasets ... checked before use" was reworded for
+the same reason: one of the four was never used.
+
+**A near-miss worth recording.** The reworded `p1-honest` paragraph measured 810px
+against a 768px original — one extra wrapped line, still inside the 824px hard budget
+but past the 800px flag. Rather than accept "it fits", the wording was tightened to
+218 characters (the four-line budget at that column width is 224) and the slide
+returned to exactly 768px. Without a committed height checker this would have shipped
+unnoticed, which is the argument for the next part.
+
+**The tooling the README promised but the repo did not have.** The README told an
+editor to regenerate `deck.html` from `source/` and to re-check slide fit. Neither
+tool existed in the repo; the height checker lived only in a session scratchpad that
+gets wiped. Both are now committed under `docs/presentation/`, standard library only
+so they run from a bare checkout:
+
+- `build_deck.py` — `source/` → `deck.html` + `speaker-notes.md`. **Verified by
+  round-trip before being trusted:** run against the unedited `source/`, it
+  reproduced the committed `deck.html` and `speaker-notes.md` **byte-identically**.
+  Only then was it used to build anything new.
+- `measure_slides.py` — ported from the scratchpad original and **verified to produce
+  identical heights on all 56 slides**, before and again after the lint fixes, so the
+  port changed no behaviour. Exits non-zero if any slide is over budget.
+
+`pyproject.toml` gains one per-file `E501` ignore for `build_deck.py`, which embeds
+the viewer CSS and JS as verbatim literals — reflowing them to satisfy a Python
+line-length rule would change generated output for no benefit.
+
+**Both copies fixed, as the repo owner chose.** The committed copy and the published
+artifact (`1797130722-bb90` → `1797155160-eea7`, 58 own files = `deck.json` +
+`deck.css` + 56 slides). The live copy was read back afterwards to confirm it carries
+the new values, rather than trusting the publish result.
+
+**Verified:** all five stale strings now absent from `source/` *and* `deck.html`, all
+five new values present in both; all 56 slides ≤ 800px; rebuilt `deck.html` still has
+56 slides, 56 unique ids, 10 section dividers, inlined CSS, and zero `<aside>` left in
+the visual page; `speaker-notes.md` covers all 56 across 10 sections. Full suite 60
+passed, ruff clean, vocabulary and coupling hook clean. No measured figure changed —
+these are the deck's *descriptions* of measurements — so `NUMBERS.md` is untouched.

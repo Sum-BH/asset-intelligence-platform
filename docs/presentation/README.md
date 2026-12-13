@@ -17,8 +17,22 @@ Published copy (private, owner-only):
 | `source/deck.json` | Slide order and the ten section descriptions. The index. |
 | `source/deck.css` | The single shared stylesheet. |
 | `source/slides/*.html` | One file per slide — a `<section>` fragment, not a standalone page. |
+| `build_deck.py` | Builds `deck.html` and `speaker-notes.md` from `source/`. |
+| `measure_slides.py` | Estimates each slide's rendered height, to catch content clipped off the bottom. |
 
-`deck.html` is generated from `source/`. Edit `source/`, not `deck.html`.
+## Editing a slide
+
+Edit the fragment in `source/slides/`, never `deck.html` — it is generated and
+your change would be overwritten. Then, from the repo root:
+
+```bash
+python docs/presentation/measure_slides.py p1-honest   # does it still fit?
+python docs/presentation/build_deck.py                 # regenerate both outputs
+```
+
+Both scripts are standard library only, so they run from a bare checkout with
+no environment set up. `measure_slides.py` exits non-zero if any slide is over
+budget, so it can be wired into a check if that is ever wanted.
 
 ## What it covers
 
@@ -35,12 +49,25 @@ Published copy (private, owner-only):
 ## On the figures
 
 Every measured figure on these slides is traceable to the `NUMBERS.md` of the
-repo it came from — AIP, AEE or SIE — and was checked against that file when
-the deck was built. Figures described as illustrative (the day-by-day sensor
-narrative, the hospital mapping) are labelled as such on the slide itself.
+repo it came from — AIP, AEE or SIE. Figures described as illustrative (the
+day-by-day sensor narrative, the hospital mapping) are labelled as such on the
+slide itself.
+
+**Re-checked 2026-12-13, and four figures were wrong.** The aggregate counts on
+`exec-scale` and one footer on `p3-results` were re-derived from the repos
+rather than trusted: the test total was stale (SIE had gained two tests), and
+the decision-record and measured-figure counts had been wrong since the deck
+was first written. A statement on `p1-honest` also described the unused bearing
+dataset as a deferral when the repo owner had since made it a permanent scope
+decision. See AIP's `plan.md` §25. If you change a figure here, re-derive it
+from the source repo; do not copy it from another slide.
 
 ## Layout constraint
 
 A slide is 1920x1080 with 128px padding, leaving **824px of usable height**.
-Content past that is clipped. If you edit a slide, re-check the fit — a
-two-line `h2` alone costs 76px, and tables are the usual culprit.
+Content past that is clipped, and nothing in a browser warns you — which is how
+28 of the first 42 slides came to overflow before `measure_slides.py` existed.
+Run it after any edit. A two-line `h2` alone costs 76px, and tables are the
+usual culprit. It flags anything over 800px, keeping 24px in hand for
+font-metric error; it is an estimate, not a renderer, so treat 780–824 as "look
+at it" rather than a pass.
